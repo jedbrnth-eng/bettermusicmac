@@ -180,6 +180,16 @@ on/off, synced or plain text, text size, alignment, auto-scroll, a timing nudge 
 the mini-player. By default BetterMusicMac asks LRCLIB only while the lyrics view is open (see
 [Privacy](../README.md#privacy)). `Cmd+Shift+S` shows a large "now playing" view.
 
+How a track is matched: LRCLIB gets the artist, the title and the track's length. SoundCloud titles are messy, so up to
+four spellings are tried in order (for "Artist - Title (feat. X)": with and without the "feat." part, then the uploader
+with the whole title), and one lookup never sends more than four requests. Synced lyrics are only used when LRCLIB's
+version is within 5 seconds of the track's length; a radio edit or an extended mix of the same song gets its words as
+plain text instead of lines that light up at the wrong time, and the state line says so. Plain lyrics are used up to 30
+seconds off. A search you type yourself is looser: if nothing matches the length, you still get the closest words. The
+state line names the LRCLIB record that was used, so a wrong match is easy to spot and search again. An empty timed
+line shows as ♪ (an instrumental break), and a line lights up when it starts rather than up to a quarter of a second
+later.
+
 With **Rave mode** open, the lyrics do not cover the visuals: the line being sung stands large near the bottom of
 the screen with the next line under it, and the words light up as they come (word timing is estimated from the line
 times). The text size setting still applies. Close Rave mode to get the full view with its toolbar back. Plain-text

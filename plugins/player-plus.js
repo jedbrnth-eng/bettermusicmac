@@ -93,6 +93,17 @@
     if (!p.length || p.some((n) => !Number.isFinite(n))) return 0;
     return p.reduce((acc, n) => acc * 60 + n, 0);
   }
+  // The clock at the right of the seek bar is the length ("3:49") or, once clicked, the time left ("-3:21"; SoundCloud
+  // keeps that choice). Time left + time passed is the length; anything unreadable is 0 (unknown), never negative.
+  function pageLength(s) {
+    const v = String(s || "").trim();
+    if (!/^[-\u2212]?\d{1,2}(?::\d{2}){1,2}$/.test(v)) return 0;
+    if (!/^[-\u2212]/.test(v)) return clockToSec(v);
+    const passed = document.querySelectorAll(".playbackTimeline__timePassed span")[1];
+    const left = clockToSec(v.slice(1));
+    const cur = passed ? clockToSec(passed.textContent) : 0;
+    return left > 0 && cur >= 0 ? cur + left : 0;
+  }
   function badge() {
     const link = document.querySelector(".playbackSoundBadge__titleLink");
     const titleEl = document.querySelector(".playbackSoundBadge__titleLink span[aria-hidden]") || link;
@@ -106,7 +117,7 @@
       url: link ? link.getAttribute("href") || "" : "",
       title: titleEl ? (titleEl.getAttribute("title") || titleEl.textContent || "").trim() : "",
       artist: artistEl ? (artistEl.getAttribute("title") || artistEl.textContent || "").trim() : "",
-      domD: durEl ? clockToSec(durEl.textContent) : 0,
+      domD: durEl ? pageLength(durEl.textContent) : 0,
       cover,
     };
   }

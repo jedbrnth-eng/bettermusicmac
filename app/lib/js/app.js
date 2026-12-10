@@ -4,7 +4,7 @@
 const tunelyApi = window.tunely;
 const clientVersion = tunelyApi.version;
 
-const { toSeconds, formatClock, progressFraction } = tunelyRequire("../core/time");
+const { toSeconds, trackLength, formatClock, progressFraction } = tunelyRequire("../core/time");
 const { parseBusMessage } = tunelyRequire("../core/bus");
 const tunelyThemes = tunelyRequire("../core/themes");
 const tunelyStats = tunelyRequire("../core/stats");
@@ -81,6 +81,12 @@ webview.addEventListener("ipc-message", (e) => {
       // a new track: old chapter is stale. The lyrics view hears about it once the artist has arrived too; whether
       // anything is looked up is its decision (app/lib/js/lyrics.js: never while lyrics are off or, by default, closed).
       if (changed) { cursonginfo.songchapter = null; setTimeout(() => { if (typeof tunelyLyrics !== "undefined") tunelyLyrics.trackChanged(); }, 1000); }
+    } else if (msg.field === "songduration" || msg.field === "songremaining") {
+      // the length, or SoundCloud's time-left clock ("-3:21" -> "songremaining"): songduration always holds the length,
+      // so Last.fm, the showcase progress and Discord keep working in either mode (core/time.js trackLength)
+      const pp = typeof playerPlus !== "undefined" && playerPlus.last && playerPlus.last.hasMedia ? playerPlus.last.d : 0;
+      const len = trackLength({ end: msg.value, cur: cursonginfo.songcurrentdur, remaining: msg.field === "songremaining", media: pp, prev: toSeconds(cursonginfo.songduration) });
+      cursonginfo.songduration = msg.field === "songduration" ? msg.value : len > 0 ? formatClock(len) : "";
     } else if (msg.field === "songchapter") {
       cursonginfo.songchapter = tunelyChaptersCore.sanitiseChapterInfo(msg.value); // untrusted page text, re-cleaned
       cursonginfo.chapterAt = Date.now();

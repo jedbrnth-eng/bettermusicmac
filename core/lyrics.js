@@ -5,7 +5,7 @@
 // Lyrics options, the pure half: cleaning messy SoundCloud titles into an LRCLIB query, the preferences, the rule for
 // when a request may leave the machine, per-track timing offsets, a size-capped cache and the view model.
 // No DOM, no network, no storage in here: app/lib/js/lyrics.js owns those.
-const { parseLrc } = (typeof tunelyRequire === "function" ? tunelyRequire : require)("./lrc");
+const { parseLrc, cleanLine } = (typeof tunelyRequire === "function" ? tunelyRequire : require)("./lrc");
 
 const MAX_FIELD = 200; // artist / title length sent to LRCLIB (src/main/lyrics.js caps again)
 const MAX_LINES = 2000;
@@ -19,6 +19,8 @@ const NOISE_ONLY = new RegExp("^\\s*(?:" + NOISE + ")[\\s!.:*~-]*$", "i");
 const FEAT = "(?:feat(?:uring)?|ft|with|w\\/|prod(?:uced)?(?:\\s+by)?)\\b\\.?";
 const FEAT_BRACKET = new RegExp("^\\s*" + FEAT + "\\s+", "i");
 const FEAT_TAIL = new RegExp("\\s+(?:feat(?:uring)?|ft|prod(?:uced)?(?:\\s+by)?)\\b\\.?\\s+.*$", "i");
+const FEAT_KEEP = /^\s*(?:feat(?:uring)?|ft|with|w\/)\b\.?\s+/i;
+const PROD_TAIL = /\s+prod(?:uced)?(?:\s+by)?\b\.?\s+.*$/i;
 const PREFIX = new RegExp("^\\s*(?:" + NOISE + ")\\s*[:\\-\\u2013\\u2014|]+\\s*", "i");
 const SEP = /\s+[-\u2013\u2014]\s+/; // " - ", " – ", " — "
 
@@ -32,31 +34,111 @@ function tidy(s) {
     .replace(/\s+/g, " ").trim();
 }
 
-/** One side of a title with the uploader noise taken out: "(Free Download)", "[Premiere]", "feat. X", "*OUT NOW*"... */
-function cleanPart(raw) {
+/** One side of a title with the uploader noise taken out: "(Free Download)", "[Premiere]", "feat. X", "*OUT NOW*"...
+ *  keepFeat: leave a "feat. X" / "(with X)" credit in (LRCLIB files some records with it); "prod. X" still goes. */
+function cleanPart(raw, keepFeat) {
   let s = tidy(raw);
   // bracketed groups: drop the ones that are only noise or a feature credit, keep the rest ("(What So Not Remix)")
-  s = s.replace(/[([{]([^()[\]{}]{0,80})[)\]}]/g, (all, inner) => (NOISE_ONLY.test(inner) || FEAT_BRACKET.test(inner) ? " " : all));
+  s = s.replace(/[([{]([^()[\]{}]{0,80})[)\]}]/g, (all, inner) => (NOISE_ONLY.test(inner) || (FEAT_BRACKET.test(inner) && !(keepFeat && FEAT_KEEP.test(inner))) ? " " : all));
   s = s.replace(/\*+([^*]{0,80})\*+/g, (all, inner) => (NOISE_ONLY.test(inner) ? " " : all));
   // "Title | FREE DL", "Title // OUT NOW ON XL": drop trailing noise segments
   const segs = s.split(/\s*(?:\||\/\/)\s*/).filter((x, i) => i === 0 || !new RegExp("^(?:" + NOISE + ")\\b", "i").test(x));
   s = segs.join(" ");
   for (let i = 0; i < 3 && PREFIX.test(s); i++) s = s.replace(PREFIX, "");
-  s = s.replace(FEAT_TAIL, "");
+  s = s.replace(keepFeat ? PROD_TAIL : FEAT_TAIL, "");
   return s.replace(/\s+/g, " ").replace(/^[\s\-\u2013\u2014|:]+|[\s\-\u2013\u2014|:]+$/g, "").trim();
 }
 
-/** SoundCloud title + uploader name -> { artist, title } to ask LRCLIB for. Never throws; both capped. */
-function cleanQuery(rawTitle, uploader) {
+function splitTitle(rawTitle, keepFeat) {
   const whole = tidy(rawTitle).replace(PREFIX, "").replace(/^\s*[([{]([^()[\]{}]{0,80})[)\]}]\s*/, (all, inner) => (NOISE_ONLY.test(inner) ? "" : all));
   // split first, clean after: a " - Free Download" tail is one more part that cleans down to nothing
-  const parts = whole.split(SEP).map(cleanPart).filter((x, i) => x && !(i >= 2 && NOISE_ONLY.test(x)));
-  let artist = "", title = "";
-  if (parts.length >= 2) { artist = parts[0]; title = parts.slice(1).join(" - "); } else {
-    title = parts[0] || "";
-    artist = cleanPart(uploader).replace(/\s+(?:official|music|vevo)$/i, "").trim();
+  return whole.split(SEP).map((x) => cleanPart(x, keepFeat)).filter((x, i) => x && !(i >= 2 && NOISE_ONLY.test(x)));
+}
+const cleanUploader = (uploader, keepFeat) => cleanPart(uploader, keepFeat).replace(/\s+(?:official|music|vevo)$/i, "").trim();
+const capQ = (artist, title) => ({ artist: String(artist).slice(0, MAX_FIELD).trim(), title: String(title).slice(0, MAX_FIELD).trim() });
+
+/** SoundCloud title + uploader name -> { artist, title } to ask LRCLIB for. Never throws; both capped. */
+function cleanQuery(rawTitle, uploader, keepFeat) {
+  const parts = splitTitle(rawTitle, keepFeat);
+  if (parts.length >= 2) return capQ(parts[0], parts.slice(1).join(" - "));
+  return capQ(cleanUploader(uploader, keepFeat), parts[0] || "");
+}
+
+const MAX_QUERIES = 4;
+function addQuery(list, q) {
+  if (!q || !q.title || list.length >= MAX_QUERIES) return;
+  const k = (q.artist + "|" + q.title).toLowerCase();
+  if (!list.some((x) => (x.artist + "|" + x.title).toLowerCase() === k)) list.push(q);
+}
+/**
+ * The names to try on LRCLIB, most likely first, at most 4, no duplicates (idea ported from BetterSoundCloud
+ * src/shared/lyrics.ts lyricsQueries, MIT, upstream commit cc4f029). First the cleaned query the view shows, then the
+ * same with its "feat." credit kept (LRCLIB files some records that way), then, when the title had an "Artist - Title"
+ * split, the uploader with the whole title (the dash may be part of the name: "Song - Acoustic"), with and without
+ * the credit.
+ */
+function lyricsQueries(rawTitle, uploader) {
+  const out = [];
+  try {
+    addQuery(out, cleanQuery(rawTitle, uploader, false));
+    addQuery(out, cleanQuery(rawTitle, uploader, true));
+    for (const keep of [false, true]) {
+      const parts = splitTitle(rawTitle, keep);
+      if (parts.length >= 2) addQuery(out, capQ(cleanUploader(uploader, keep), parts.join(" - ")));
+    }
+  } catch (_) { /* hostile input: whatever was built so far */ }
+  return out;
+}
+/** A search the listener typed: their words first, then the same without a "feat." credit. */
+function manualQueries(artist, title) {
+  const out = [];
+  const a = tidy(artist).slice(0, MAX_FIELD).trim(), t = tidy(title).slice(0, MAX_FIELD).trim();
+  addQuery(out, { artist: a, title: t });
+  const strip = (x) => x.replace(/\s*[([]\s*(?:feat(?:uring)?|ft)\b\.?\s[^)\]]*[)\]]/gi, "").replace(/\s+(?:feat(?:uring)?|ft)\b\.?\s.*$/i, "").trim();
+  addQuery(out, { artist: strip(a), title: strip(t) });
+  return out;
+}
+
+// ---- what LRCLIB said (ported from BetterSoundCloud src/shared/lyrics.ts readLrclibHit / bestMatch, MIT) ----------
+const MAX_LYRICS = 200000;
+const SYNCED_TOLERANCE = 5; // s: timed lyrics only for the same recording
+const PLAIN_TOLERANCE = 30; // s: untimed lyrics survive an edit or a longer intro
+const name = (v) => (typeof v === "string" ? cleanLine(v.slice(0, 2000).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "")).slice(0, MAX_FIELD) : "");
+/** One LRCLIB record, checked field by field, or null. */
+function readLrclibHit(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  if (v.id !== undefined && v.id !== null && !(Number.isSafeInteger(v.id) && v.id >= 0)) return null;
+  const text = (k) => (typeof v[k] === "string" ? v[k].slice(0, MAX_LYRICS) : "");
+  const d = v.duration;
+  return {
+    id: Number.isSafeInteger(v.id) ? v.id : 0,
+    trackName: name(v.trackName), artistName: name(v.artistName),
+    duration: typeof d === "number" && Number.isFinite(d) && d > 0 && d < 86400 ? d : 0,
+    instrumental: v.instrumental === true,
+    plainLyrics: text("plainLyrics"), syncedLyrics: text("syncedLyrics"),
+  };
+}
+/**
+ * The best record for a track `duration` seconds long -> { record, synced } | null. Timed lyrics only when the lengths
+ * agree within 5 s (another edit's timing would put every line in the wrong place); untimed ones within 30 s; with no
+ * length to go on, the first timed record. opts.loose (a search the listener typed): when nothing fits, the closest
+ * record anyway, untimed.
+ */
+function bestMatch(records, duration, opts) {
+  const usable = (Array.isArray(records) ? records : []).filter((r) => r && (r.instrumental || r.syncedLyrics.trim() || r.plainLyrics.trim()));
+  if (!usable.length) return null;
+  const d = Number(duration) > 0 ? Number(duration) : 0;
+  if (!d) {
+    const timed = usable.find((r) => r.syncedLyrics.trim());
+    return { record: timed || usable[0], synced: !!timed };
   }
-  return { artist: artist.slice(0, MAX_FIELD).trim(), title: title.slice(0, MAX_FIELD).trim() };
+  const dist = (r) => (r.duration > 0 ? Math.abs(r.duration - d) : Infinity);
+  const near = usable.slice().sort((a, b) => dist(a) - dist(b));
+  const timed = near.find((r) => r.syncedLyrics.trim() && dist(r) <= SYNCED_TOLERANCE);
+  if (timed) return { record: timed, synced: true };
+  const close = near.find((r) => dist(r) <= PLAIN_TOLERANCE);
+  if (close) return { record: close, synced: false };
+  return opts && opts.loose ? { record: near[0], synced: false } : null;
 }
 
 // ---- preferences ---------------------------------------------------------------------------------------------------
@@ -153,7 +235,22 @@ function cacheable(r) {
   if (r.status !== "ok" || (typeof r.synced !== "string" && typeof r.plain !== "string")) return null;
   if ((r.synced != null && typeof r.synced !== "string") || (r.plain != null && typeof r.plain !== "string")) return null;
   const out = { status: "ok", synced: r.synced || "", plain: r.plain || "", instrumental: r.instrumental === true };
+  if (r.otherEdit === true) out.otherEdit = true; // the timing belonged to another length of the track
+  const m = matchOf(r);
+  if (m) out.match = m; // the LRCLIB record, for the credit line
   return out.synced.length + out.plain.length > CACHE.maxEntryBytes ? null : out;
+}
+/** The LRCLIB record a result came from, { artist, track } (plain capped strings), or null. */
+function matchOf(r) {
+  const m = r && r.match && typeof r.match === "object" ? r.match : null;
+  if (!m) return null;
+  const out = { artist: str(m.artist, MAX_FIELD), track: str(m.track, MAX_FIELD) };
+  return out.track ? out : null;
+}
+/** "LRCLIB: “Glue” by Bicep" for the state line, "" for none. */
+function creditLabel(m) {
+  if (!m || typeof m !== "object" || typeof m.track !== "string" || !m.track) return "";
+  return "LRCLIB: \u201c" + m.track.slice(0, MAX_FIELD) + "\u201d" + (typeof m.artist === "string" && m.artist ? " by " + m.artist.slice(0, MAX_FIELD) : "");
 }
 const entryBytes = (r) => 60 + (r.synced ? r.synced.length : 0) + (r.plain ? r.plain.length : 0);
 function trimCache(c) {
@@ -215,9 +312,12 @@ function viewOf(result, mode) {
   if (r.status !== "ok") return none("error");
   const synced = str(r.synced, 200000) ? parseLrc(str(r.synced, 200000)).slice(0, MAX_LINES).map((l) => ({ time: l.time, text: l.text.slice(0, 500) })) : [];
   const plain = str(r.plain, 200000).trim() ? plainLines(str(r.plain, 200000).trim()) : [];
-  if (mode !== "plain" && synced.length) return { state: "synced", lines: synced, fellBack: false };
-  if (plain.length) return { state: "plain", lines: plain, fellBack: mode !== "plain" };
-  if (synced.length) return { state: "plain", lines: synced.map((l) => ({ text: l.text })), fellBack: false };
+  const match = matchOf(r);
+  // why synced was wanted but plain is shown: "length" = LRCLIB's timing is for another length of the track
+  const why = r.otherEdit === true ? "length" : "none";
+  if (mode !== "plain" && synced.length) return { state: "synced", lines: synced, fellBack: false, match };
+  if (plain.length) return { state: "plain", lines: plain, fellBack: mode !== "plain", why, match };
+  if (synced.length) return { state: "plain", lines: synced.map((l) => ({ text: l.text })), fellBack: false, match };
   return none(r.instrumental === true ? "instrumental" : "notfound");
 }
 /** Index of the line shown at `seconds` with the track's offset applied (positive offset = earlier), or -1. */
@@ -248,7 +348,7 @@ function copyText(view) {
 }
 
 module.exports = {
-  MAX_FIELD, MAX_LINES, cleanPart, cleanQuery,
+  MAX_FIELD, MAX_LINES, cleanPart, cleanQuery, MAX_QUERIES, lyricsQueries, manualQueries, readLrclibHit, bestMatch, creditLabel,
   SIZES, SIZE_PX, DEFAULT_PREFS, sanitisePrefs, prefsFromSettings, stepSize, shouldFetch,
   OFFSET_STEP, OFFSET_MAX, OFFSET_ENTRIES, trackKey, reviveOffsets, getOffset, nudgeOffset, resetOffset, offsetLabel,
   CACHE, cacheKey, reviveCache, cachePut, cacheGet, serialiseCache,

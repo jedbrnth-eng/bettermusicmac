@@ -188,3 +188,15 @@ test("app.js routes PlayerState to the shell Player+ instead of cursonginfo", ()
   assert.match(app, /msg\.field === "playerstate"[\s\S]{0,160}playerPlus\.onState\(msg\.value\)/);
   assert.doesNotMatch(read("app", "lib", "js", "player-plus.js"), /setInterval\(\s*\(\)\s*=>\s*\{[^}]*poll\(/, "the 1 s poll is gone");
 });
+
+
+test("shell Player+: remembers when the last state arrived, so the lyrics clock runs on from the push, not from when it looked", async () => {
+  const env = shellEnv();
+  assert.equal(env.pp.lastAt, 0);
+  await env.tick(5000);
+  const at = env.ctx.Date.now();
+  env.pp.onState(JSON.parse(state({ paused: false, t: 12 })));
+  await env.settle();
+  assert.equal(env.pp.last.t, 12);
+  assert.equal(env.pp.lastAt, at);
+});

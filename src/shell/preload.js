@@ -25,6 +25,20 @@ const EVENTS = new Set([
 const RAVE_FRAME_BYTES = 3136, RAVE_SYNC_MAX = 1000; // plugins/rave-frame.js FRAME_BYTES / SYNC_MAX (a test keeps them equal)
 
 const str = (v, n) => String(v == null ? "" : v).slice(0, n);
+/** A lyrics lookup's extras as plain, capped data: the track's length (s), up to 3 more { artist, title } names to try,
+ *  and whether the listener typed the search (src/main/lyrics.js checks them all again). */
+function lyricsMore(m) {
+  const o = m && typeof m === "object" ? m : {};
+  const d = typeof o.duration === "number" && Number.isFinite(o.duration) && o.duration > 0 && o.duration < 48 * 3600 ? o.duration : 0;
+  const alts = [];
+  if (Array.isArray(o.alts)) {
+    for (const x of o.alts.slice(0, 8)) {
+      if (alts.length >= 3) break;
+      if (x && typeof x === "object" && typeof x.artist === "string" && typeof x.title === "string") alts.push({ artist: x.artist.slice(0, 200), title: x.title.slice(0, 200) });
+    }
+  }
+  return { duration: d, alts, loose: o.loose === true };
+}
 let lastTrackSent = ""; // reportTrack: the last snapshot main was sent (JSON)
 
 contextBridge.exposeInMainWorld("tunely", {
@@ -79,7 +93,7 @@ contextBridge.exposeInMainWorld("tunely", {
   raveFrame: (b) => { if (b && typeof b === "object" && ArrayBuffer.isView(b) && b.BYTES_PER_ELEMENT === 1 && b.byteLength === RAVE_FRAME_BYTES) ipcRenderer.send("rave:frame", b); },
   raveSync: (s) => { if (typeof s === "string" && s.length > 0 && s.length <= RAVE_SYNC_MAX) ipcRenderer.send("rave:sync", s); },
 
-  lyrics: (artist, title) => ipcRenderer.invoke("lyrics:get", { artist: str(artist, 200), title: str(title, 200) }),
+  lyrics: (artist, title, more) => ipcRenderer.invoke("lyrics:get", Object.assign(lyricsMore(more), { artist: str(artist, 200), title: str(title, 200) })),
   lyricsCancel: () => ipcRenderer.send("lyrics:cancel"),
   download: (url) => ipcRenderer.invoke("download:start", str(url, 2000)),
   revealDownload: () => ipcRenderer.send("download:reveal"),
