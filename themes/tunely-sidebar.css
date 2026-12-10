@@ -1,0 +1,26 @@
+/* Added to the SoundCloud page after the Liquid Glass stylesheet while the app's left sidebar is on (the glass presets,
+   "Sidebar" setting). The sidebar belongs to the app's own window, not to this page; all this file does is hide the
+   four things in SoundCloud's top bar that the sidebar now offers (the logo / wordmark and the Home, Feed and Library
+   icons) and let the rest of the bar use the room: search with its suggestions, Sign in, Create account, Upload, the
+   "more" menu and the app's back / forward buttons stay SoundCloud's own and keep working. CSS only: a class
+   SoundCloud renames simply stops being matched */
+.header__logo,
+.header__navWrapper li:has(a[href="/discover"]),
+.header__navWrapper li:has(a[href="/feed"]),
+.header__collection-wrapper { display: none !important; }
+
+/* The view is narrower than the window by the sidebar's column, and the bar has lost its widest items, so Upload and
+   "Create account" (which the glass stylesheet drops below 1100 px) fit again down to 820 px */
+@media (min-width: 820px) {
+  .header__upload { display: block !important; }
+  .header__loginMenu .signupButton { display: inline-block !important; }
+}
+
+/* The player bar. With the sidebar the view is 208 px narrower than the window, and at the usual window sizes
+   SoundCloud's fixed-width pieces left the progress line about 18 px. Up to 1180 px the app's own three shortcut
+   buttons in the bar go (settings, themes, song showcase: all in the app menu and the Cmd+K palette) and the track
+   title gives up 56 px, which hands the progress line about 130 px back */
+@media (max-width: 1180px) {
+  .playControls__pluginbtn, .playControls__themebtn, .playControls__showcasebtn { display: none !important; }
+  .playControls__soundBadge { width: 272px !important; }
+}

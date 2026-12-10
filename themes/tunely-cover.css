@@ -1,0 +1,15 @@
+/* Cover uses Graphite's flat structure (inserted first), with its complete adaptive --cx-* palette.
+   The real SoundCloud layout stays intact; only colours and treatment change. */
+html body, html body.theme-dark, html body.theme-light {
+  --cx-backdrop: none;
+}
+.fullHero .backgroundGradient__buffer, .fullHero .backgroundGradient__imageOverlay { visibility: visible !important; }
+.fullHero { border-radius: var(--cx-r-pane); box-shadow: inset 0 0 0 1px var(--cx-line); }
+.fullHero::before { background: var(--cx-hero-scrim) !important; }
+.sc-button-play, .sc-button-play.sc-button-pause, .playControls__play, .playControls__play.playing,
+.sc-button-cta, .sc-button-primary {
+  background-color: var(--cx-accent) !important; border-color: var(--cx-accent) !important; color: var(--cx-on-accent) !important;
+}
+.sc-button-play svg, .playControls__play svg, .sc-button-cta svg, .sc-button-primary svg { color: var(--cx-on-accent) !important; fill: currentColor; }
+/* The shell's one shared mix() clock supplies final frame colours; CSS must not chase them on a second clock. */
+.playControls__inner, .playControls > section, .fullHero::before { transition: none !important; }

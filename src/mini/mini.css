@@ -1,0 +1,132 @@
+/* Mini-player, in the glass language. Colours are the chosen preset's --cx-* tokens, sent by the main process with
+   each track update (core/themes.js miniTheme) and set on <html> by mini.js. The :root block below is only what shows
+   before the first update: the default preset's values (test/glass-css.test.js keeps the two in step).
+   Glass presets ([data-glass="on"]): the cover art fills the card and the card is a sheet of glass over it (tint +
+   blur + saturation, lit rim), the recipe adapted from Glisse (MIT, github.com/0kzh/glisse). The art is a still image,
+   so the blur is rendered once per track, not per frame. The window itself cannot blur the desktop behind it (that
+   needs a vibrant window, not CSS), so what the glass shows is the cover.
+   Shape: the card is a pane (22); the cover's radius is the pane's minus the padding between them (concentric). */
+:root {
+  --cx-bg: #0B1417;
+  --cx-raise: #16252A;
+  --cx-text: #F5F6F6;
+  --cx-muted: #BFC7CA;
+  --cx-accent: #86C5E0;
+  --cx-on-accent: #000000;
+  --cx-progress: #86C5E0;
+  --cx-glass: rgba(16, 28, 32, 0.58);
+  --cx-glass-strong: rgba(16, 28, 32, 0.86);
+  --cx-rim: rgba(255, 255, 255, 0.28);
+  --cx-rim-low: rgba(255, 255, 255, 0.126);
+  --cx-edge: rgba(255, 255, 255, 0.08);
+  --cx-shadow: rgba(0, 0, 0, 0.45);
+  --cx-hover: rgba(255, 255, 255, 0.06);
+  --cx-well: rgba(255, 255, 255, 0.04);
+  --cx-line: rgba(255, 255, 255, 0.13);
+  --cx-panel: #16252A;
+  --cx-faint: #BFC7CA;
+  --cx-field-a: rgba(31, 111, 120, 0.25);
+  --cx-field-b: rgba(0, 0, 0, 0);
+  --cx-field-c: rgba(0, 0, 0, 0);
+  --cx-glass-filter: blur(28px) saturate(1.6) brightness(0.5);
+  --cx-r-pane: 22px; --cx-r-chip: 8px;
+  --cx-s-1: 4px; --cx-s-2: 8px; --cx-s-3: 12px;
+  --cx-dur: 240ms; --cx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+:root[data-scheme="light"] { color-scheme: light; }
+:root[data-glass="off"] { --cx-r-pane: 14px; --cx-r-chip: 6px; }
+:root[data-look="clean"] { --cx-r-pane: 10px; --cx-r-chip: 6px; --cx-dur: 160ms; }
+:root[data-look="tty"] { --cx-r-pane: 0px; --cx-r-chip: 0px; --cx-dur: 80ms; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: transparent; }
+body { font: 13px/1.3 -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; color: var(--cx-text); font-variant-numeric: tabular-nums; }
+.card { height: 100%; display: flex; align-items: center; gap: var(--cx-s-3); padding: var(--cx-s-3); border-radius: var(--cx-r-pane); position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, var(--cx-raise), var(--cx-bg)); box-shadow: inset 0 0 0 1px var(--cx-edge);
+  -webkit-app-region: drag; user-select: none; }
+/* layers, back to front: .backdrop (cover art, glass presets only) < ::before (the glass sheet) < content < ::after (rim) */
+.backdrop { position: absolute; inset: 0; z-index: -2; display: none; background: var(--cx-bg); }
+.backdrop img { position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover; display: none; }
+.backdrop.loaded img { display: block; }
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; display: none; border-radius: inherit;
+  background: var(--cx-glass); -webkit-backdrop-filter: var(--cx-glass-filter); backdrop-filter: var(--cx-glass-filter); }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; display: none;
+  background: linear-gradient(135deg, var(--cx-rim) 0%, transparent 36%, transparent 64%, var(--cx-rim-low) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+:root[data-glass="on"] .card { background: var(--cx-bg); box-shadow: inset 0 0 0 0.5px var(--cx-edge); }
+:root[data-glass="on"] .backdrop, :root[data-glass="on"] .card::before, :root[data-glass="on"] .card::after { display: block; }
+/* nothing playing: the preset's still colour field for the glass to sit on */
+:root[data-glass="on"] .backdrop { background:
+  radial-gradient(180px 130px at 8% 0%, var(--cx-field-a), transparent 70%),
+  radial-gradient(200px 140px at 100% 100%, var(--cx-field-b), transparent 70%),
+  radial-gradient(180px 130px at 55% 120%, var(--cx-field-c), transparent 70%), var(--cx-bg); }
+
+.cover { width: 88px; height: 88px; border-radius: calc(var(--cx-r-pane) - var(--cx-s-3)); flex: none; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--cx-raise), var(--cx-bg)); color: var(--cx-muted); display: grid; place-items: center; }
+.cover > svg { width: 32px; height: 32px; opacity: .8; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.cover.loaded img { display: block; }
+.meta { min-width: 0; flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
+.title { font-size: 14px; font-weight: 650; letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 22px; }
+.artist { color: var(--cx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; margin-top: 1px; }
+/* ==== lyric line ==== */
+.lyric { color: var(--cx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-style: italic; margin-top: 1px;
+  padding-left: 8px; box-shadow: inset 2px 0 0 var(--cx-accent); }
+.lyric[hidden], .artist[hidden] { display: none; }
+/* ==== end lyric line ==== */
+.row { display: flex; align-items: center; gap: var(--cx-s-1); margin-left: -6px; -webkit-app-region: no-drag; }
+button { all: unset; cursor: pointer; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--cx-text); transition: background-color var(--cx-dur) var(--cx-ease); }
+button:hover { background: var(--cx-hover); }
+button:focus-visible { outline: 2px solid var(--cx-accent); outline-offset: 1px; }
+button.play { background: var(--cx-accent); color: var(--cx-on-accent); width: 32px; height: 32px; margin: 0 2px; }
+button.play:hover { background: var(--cx-accent); box-shadow: 0 0 0 3px var(--cx-hover); }
+svg { width: 18px; height: 18px; fill: currentColor; }
+.bar { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--cx-text) 22%, transparent); overflow: hidden; margin-top: var(--cx-s-1); }
+.bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--cx-progress); transition: width .9s linear; }
+.time { margin-left: auto; font-size: 11px; color: var(--cx-muted); font-variant-numeric: tabular-nums; }
+.close { position: absolute; top: var(--cx-s-2); right: var(--cx-s-2); width: 22px; height: 22px; -webkit-app-region: no-drag; opacity: 0; transition: opacity var(--cx-dur) var(--cx-ease); }
+.close svg { width: 14px; height: 14px; }
+.card:hover .close, .close:focus-visible { opacity: .85; }
+.idle .title { color: var(--cx-muted); }
+/* the block meter of the TTY look (below); elsewhere only its <progress> exists, out of sight, for assistive tech */
+.meter { height: 0; overflow: hidden; }
+.meter progress { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.meterfill { color: var(--cx-accent); }
+.meterrest { color: var(--cx-faint); }
+
+/* ---- clean (Graphite): the floating surface step, flat; play is the text colour so the accent stays the position ---- */
+:root[data-look="clean"] .card { background: var(--cx-panel); box-shadow: inset 0 0 0 1px var(--cx-line); }
+:root[data-look="clean"] .cover { width: 80px; height: 80px; border-radius: var(--cx-r-chip); background: var(--cx-raise); }
+:root[data-look="clean"] .title { font-size: 13px; font-weight: 600; letter-spacing: 0; }
+:root[data-look="clean"] button.play { width: 36px; height: 36px; background: var(--cx-text); color: var(--cx-bg); }
+:root[data-look="clean"] button.play:hover { background: var(--cx-text); }
+:root[data-look="clean"] .bar { height: 3px; }
+:root[data-look="clean"] .time { font-weight: 500; }
+:root[data-cover="on"] button.play, :root[data-cover="on"] button.play:hover { background: var(--cx-accent); color: var(--cx-on-accent); }
+
+/* ---- tty: an outlined box, one monospace face, plain transport glyphs, position as a block meter ---- */
+:root[data-look="tty"] body { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-variant-ligatures: none; font-variant-numeric: slashed-zero tabular-nums; }
+:root[data-look="tty"] .card { background: var(--cx-raise); box-shadow: inset 0 0 0 1px var(--cx-line); }
+:root[data-look="tty"] .cover { background: var(--cx-bg); }
+:root[data-look="tty"] .title { font-size: 13px; font-weight: 700; letter-spacing: 0; }
+:root[data-look="tty"] button { border-radius: 0; transition: none; }
+:root[data-look="tty"] button.play { background: transparent; color: var(--cx-accent); }
+:root[data-look="tty"] button.play:hover { background: var(--cx-hover); box-shadow: none; }
+:root[data-look="tty"] .lyric { font-style: normal; }
+:root[data-look="tty"] .bar { display: none; }
+:root[data-look="tty"] .meter { height: auto; margin-top: var(--cx-s-1); font-size: 11px; line-height: 1; white-space: nowrap; }
+
+/* ---- fallbacks ---- */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-glass="on"] .backdrop, :root[data-glass="on"] .card::after { display: none; }
+  :root[data-glass="on"] .card::before { background: var(--cx-raise); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-glass="on"] .card { box-shadow: inset 0 0 0 1px var(--cx-line); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-glass="on"] .backdrop { display: none; }
+  :root[data-glass="on"] .card::before { background: var(--cx-raise); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar > i, button, .close { transition: none; }
+}

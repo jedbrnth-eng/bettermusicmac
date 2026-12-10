@@ -1,0 +1,113 @@
+/* Liquid Glass (Glass Dark and Glass Light share this file; every colour is a --cx-* token from core/themes.js, and the
+   glass recipe itself is in tunely-base.css). The cover art colours the room and three pieces of glass float over it:
+   the toolbar capsule (SoundCloud's top bar), the page's clear panes, and the player capsule. Static: nothing here
+   animates while a track plays. All of it is injected CSS over SoundCloud's own markup, so a class they rename simply
+   stops being restyled. */
+html body, html body.theme-dark, html body.theme-light {
+  /* the still colour field: what shows where there is no cover art (nothing playing, or the cover backdrop is off) */
+  --cx-backdrop:
+    radial-gradient(900px 620px at 6% -6%, var(--cx-field-1), transparent 64%),
+    radial-gradient(860px 600px at 98% 2%, var(--cx-field-2), transparent 62%),
+    radial-gradient(940px 660px at 80% 106%, var(--cx-field-3), transparent 64%),
+    radial-gradient(800px 600px at 4% 102%, var(--cx-field-4), transparent 62%);
+  /* SoundCloud's raised controls (comment field, action tiles, tags) become clear wells instead of solid slabs */
+  --button-secondary-background-color: var(--cx-hover) !important;
+  --button-secondary-active-background-color: var(--cx-hover) !important;
+  --button-secondary-disabled-background-color: var(--cx-hover) !important;
+  --button-secondary-loading-background-color: var(--cx-hover) !important;
+  --button-secondary-selected-background-color: var(--cx-hover) !important;
+  --button-secondary-selected-active-background-color: var(--cx-hover) !important;
+  --input-default-background-color: var(--cx-hover) !important;
+  --input-focused-background-color: var(--cx-hover) !important;
+  --input-placeholder-background-color: var(--cx-hover) !important;
+  --tag-default-background-color: var(--cx-hover) !important;
+}
+/* Anchors and keyboard focus stop clear of both capsules (toolbar: 8 + 46; player: 34 fade + 56 bar + 12 inset). */
+html { scroll-padding-top: 70px; scroll-padding-bottom: 120px; }
+/* the same glows over the cover-art veil, so a grey cover still leaves the glass some colour */
+.custombg .bgblurrer { background-image: var(--cx-backdrop) !important; }
+
+/* ---- toolbar capsule: SoundCloud's top bar, inset from the window edge and fully rounded ---- */
+#app > header, header.header {
+  top: 8px !important; left: 12px !important; right: 12px !important; width: auto !important; min-width: 0 !important;
+  border-radius: 999px !important;
+  background-image: linear-gradient(180deg, var(--cx-sheen), transparent 55%) !important;
+  box-shadow: var(--cx-glass-shadow), 0 14px 40px var(--cx-shadow) !important;
+}
+.header__inner { height: 46px !important; padding: 0 var(--cx-s-2) !important; box-sizing: border-box; min-width: 0 !important; }
+/* the page scrolls under the toolbar: it fades out toward the window edge instead of being sliced beside the capsule
+   (inside #app, which is its own stacking context, so the toolbar itself stays above the fade) */
+#app::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 62px; z-index: 999; pointer-events: none;
+  background: linear-gradient(180deg, var(--cx-bg), color-mix(in srgb, var(--cx-bg) 72%, transparent) 50%, transparent);
+}
+.headerSearch__input { box-shadow: inset 0 0 0 0.5px var(--cx-edge), inset 1px 1px 0 var(--cx-rim-low); border-color: transparent !important; }
+/* narrow windows (the minimum is 720 px): the bar keeps one row. The wordmark, Upload and "Create account" go first;
+   Home, the search field, Sign in and the menu stay. */
+@media (max-width: 1100px) {
+  .header__logo, .header__upload, .header__loginMenu .signupButton { display: none !important; }
+}
+
+/* ---- player capsule: floats over the page, fully rounded, lit rim all round ---- */
+.playControls { box-sizing: border-box !important; padding: 34px 12px 12px !important; height: auto !important; pointer-events: none; }
+/* Page content fades out under the capsule zone instead of being sliced by it: nearly the page colour by the time it
+   reaches the bar, so nothing is half readable beside or behind it (SoundCloud keeps the container itself
+   visibility:hidden, so the fade is its own layer). */
+.playControls.m-visible::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; visibility: visible; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--cx-bg) 78%, transparent) 30%, color-mix(in srgb, var(--cx-bg) 94%, transparent) 60%, var(--cx-bg));
+}
+.playControls__inner, .playControls > section {
+  pointer-events: auto;
+  box-sizing: content-box !important;
+  padding: var(--cx-s-1) var(--cx-s-2) !important;
+  border-radius: 999px !important;
+  background-image: linear-gradient(180deg, var(--cx-sheen), transparent 55%) !important;
+  box-shadow: var(--cx-glass-shadow), 0 14px 40px var(--cx-shadow) !important;
+}
+.playControls__wrapper { padding: 0 var(--cx-s-2) !important; }
+/* The readout: tempo / key and the mix chapter sit together above the progress line, as plain tabular text. The
+   plugins place them under the time labels; here they move to the middle, either side of the centre. Narrow
+   windows have no room above the line, so there they stay where the plugins put them. */
+@media (min-width: 901px) {
+  .playControls .tunely-bpm, .playControls .tunely-chapters__chip {
+    top: 1px !important; bottom: auto !important; left: 50% !important; right: auto !important;
+    padding: 0 var(--cx-s-1) !important; border-radius: var(--cx-r-chip) !important;
+    background: transparent !important; box-shadow: none !important;
+    color: var(--cx-muted) !important;
+    font: var(--cx-type-caption) var(--cx-font-ui) !important;
+    font-variant-numeric: tabular-nums !important; letter-spacing: var(--cx-tracking-caption) !important;
+  }
+  .playControls .tunely-bpm { transform: translateX(-100%); }
+  .playControls .tunely-chapters__chip { color: var(--cx-text) !important; }
+  .playControls .tunely-chapters__chip::before { content: "\00b7\00a0 Chapter "; color: var(--cx-muted); }
+  .playControls .tunely-chapters__chip:hover { color: var(--cx-accent-ink) !important; }
+  .playControls .tunely-chapters__chip:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 1px; }
+}
+/* narrow windows: the track title keeps its room; the extras that have a menu or a shortcut go first */
+@media (max-width: 900px) {
+  .playControls__shuffle, .playControls__repeat, .playControls__pluginbtn, .playControls__themebtn, .playControls__showcasebtn,
+  .playbackSoundBadge__follow { display: none !important; }
+}
+
+/* ---- the page: a clear column over the colour field, kept clear of both capsules ---- */
+#app .l-container.l-content, #app .l-content { background-color: transparent !important; padding-top: 66px !important; padding-bottom: 112px !important; }
+.l-listen-hero, .fullHero, .profileHeader { border-radius: var(--cx-r-pane); overflow: hidden; }
+.l-listen-hero { margin-top: 0; }
+/* The track header is a clear pane too. SoundCloud fills it with an opaque gradient from the cover, which sat on the
+   page as a flat slab and hid the colour field; without it the field shows through the pane, and the header's text is
+   the preset's own (core/themes.js heroFor: the same colours that already read on the field) */
+.fullHero .backgroundGradient__buffer, .fullHero .backgroundGradient__imageOverlay { visibility: hidden !important; }
+.fullHero .backgroundGradient::after { border-radius: var(--cx-r-pane); box-shadow: inset 0 0 0 1px var(--cx-line); }
+/* SoundCloud's solid boxes and tiles become clear panes */
+.listenLogin, .sc-button-tertiary, .header__loginButton, .queue__hide, .commentForm__input, .commentForm__submitButton {
+  background-color: var(--cx-hover) !important;
+  box-shadow: inset 0 0 0 0.5px var(--cx-edge);
+}
+/* cards are resting content: a faint wash with a hairline (tunely-base.css). The rim light is for what floats. */
+
+@media (prefers-reduced-transparency: reduce) {
+  /* the Solid look: opaque base, a 1px line, no blur (tunely-base.css turns the blur off) */
+  #app > header, header.header, .playControls__inner, .playControls > section { box-shadow: 0 0 0 1px var(--cx-line) !important; background-image: none !important; }
+  #app .l-container.l-content, #app .l-content { background-color: var(--cx-bg) !important; }
+}

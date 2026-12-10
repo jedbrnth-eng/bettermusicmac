@@ -1,0 +1,76 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* ==== lyrics over Rave mode: the "stage" (app/lib/js/lyrics-stage.js, core/lyrics-stage.js) ====
+   [data-stage] is set on the lyrics view while Rave mode is open. The sheet, its blur, its toolbar and the list are
+   gone: only the line being sung (large, low, centred) and the next line under it are drawn, straight over the
+   visuals, modelled on RAVE LIVE. Nothing here takes a click, so Rave mode's controls keep working.
+   Colours are fixed on purpose (white on a dark soft shadow): the text sits on moving visuals of any colour, not on a
+   preset surface, so the preset tokens do not apply here.
+   prefers-reduced-motion: no fades; lines change at once (the renderer also lights a whole line at once). */
+#lyricshowcase[data-stage] {
+  bottom: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  clip-path: none !important; /* the player-bar cut-out is set inline by lyrics.js; there is no sheet to cut */
+  pointer-events: none;
+}
+#lyricshowcase[data-stage][data-size="s"] { --lyric-stage: 4.2vh; }
+#lyricshowcase[data-stage][data-size="m"] { --lyric-stage: 5.6vh; }
+#lyricshowcase[data-stage][data-size="l"] { --lyric-stage: 7.4vh; }
+#lyricshowcase[data-stage][data-size="xl"] { --lyric-stage: 9vh; }
+
+#lyricshowcase[data-stage] .closediv, #lyricshowcase[data-stage] .lyrichead, #lyricshowcase[data-stage] .lyricsearch { display: none; }
+#lyricshowcase[data-stage] .lyricpanel { flex: 1 1 100%; width: 100%; padding: 0; }
+#lyricshowcase[data-stage] .lyriccol {
+  /* low on screen, above Rave mode's own bottom row (track, preset, key hints) */
+  padding: 0 10vw max(84px, 11vh); overflow: hidden;
+  justify-content: flex-end; align-items: center;
+  -webkit-mask-image: none; mask-image: none;
+}
+
+.lyrstage {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3em;
+  max-width: 80vw; text-align: center;
+  font-size: max(18px, var(--lyric-stage, 5.6vh));
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+.lyrstage.lyrstageout { opacity: 0; transform: translateY(0.14em); transition-duration: 0.14s; }
+.lyrstagecur {
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.26em;
+  font-weight: 800; line-height: 1.16; letter-spacing: -0.01em;
+  max-height: 2.32em; overflow: hidden; /* two rows at most */
+}
+.lyrw {
+  min-width: 0; overflow-wrap: anywhere;
+  color: rgba(255, 255, 255, 0.5);
+  -webkit-text-stroke: 0.02em rgba(0, 0, 0, 0.35); paint-order: stroke fill;
+  text-shadow: 0 0.04em 0.1em rgba(0, 0, 0, 0.9), 0 0 0.5em rgba(0, 0, 0, 0.6);
+  transition: color 0.16s ease-out;
+}
+.lyrw.lyrwlit { color: #fff; }
+.lyrw.lyrwnow { text-shadow: 0 0.04em 0.1em rgba(0, 0, 0, 0.9), 0 0 0.5em rgba(0, 0, 0, 0.6), 0 0 0.7em rgba(255, 255, 255, 0.35); }
+.lyrstagenext {
+  font-size: 0.55em; font-weight: 600; line-height: 1.3; min-height: 1.3em; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.62);
+  text-shadow: 0 0.05em 0.14em rgba(0, 0, 0, 0.9), 0 0 0.6em rgba(0, 0, 0, 0.6);
+  transition: opacity 0.2s ease-out;
+}
+.lyrstagenext:empty { opacity: 0; }
+
+/* everything that is not a line (looking up, nothing found, no timing): one small note that fades away */
+#lyricshowcase[data-stage] .lyricmsg { margin: 0; padding: 0; max-width: 80vw; }
+#lyricshowcase[data-stage] .lyricmsghint, #lyricshowcase[data-stage] .lyricmsgactions { display: none; }
+#lyricshowcase[data-stage] .lyricmsgtitle, .lyrstagenote {
+  font-size: max(13px, 2.2vh); font-weight: 600; text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 0.05em 0.14em rgba(0, 0, 0, 0.9), 0 0 0.6em rgba(0, 0, 0, 0.6);
+  animation: lyrstagenote 7s ease-out forwards;
+}
+@keyframes lyrstagenote { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lyrstage, .lyrw, .lyrstagenext { transition: none; }
+  .lyrstage.lyrstageout { transform: none; }
+}

@@ -1,0 +1,328 @@
+/* The glass language for everything the app itself draws in the main window: preferences, theme picker, stats,
+   downloads panel, command palette, toasts, lyrics view, song showcase, the right-click menu, the go-to-URL box, the
+   offline notice. Loaded after the other shell stylesheets, so this file has the last word on shape, colour and motion.
+
+   Tokens only (core/themes.js sets every --cx-* on <html>; test/glass-css.test.js checks there is no literal colour):
+     colour    --cx-glass / --cx-glass-strong (tint), --cx-text, --cx-muted, --cx-accent, --cx-line, --cx-hover, --cx-well
+     shape     concentric radii: window 26 > pane 22 > control 14 > chip 8 (an inner radius = outer minus the padding
+               between them); bars and toasts are full capsules
+     spacing   --cx-s-1..6 = 4, 8, 12, 16, 20, 28
+     motion    --cx-dur (240 ms) --cx-ease; panes scale in from 0.98 with opacity; nothing animates continuously
+   The Liquid Glass presets get a translucent tint, a wide blur and a lit rim; the flat presets get the same rules with a
+   nearly opaque tint, smaller radii and no rim, so there is one code path.
+
+   The recipe (tint + blur + saturation, 0.5px edge, light on the top-left rim with a weaker reflection bottom-right,
+   soft drop shadow) is adapted from Glisse (MIT, Copyright (c) 2026 Kelvin Zhang, github.com/0kzh/glisse), ported to
+   plain CSS: no canvas, no SVG displacement.
+
+   How the layers stack: a full-window SHEET blurs and dims the page behind it (one backdrop-filter); PANES sit on the
+   sheet with the glass tint and the rim but no blur of their own; all text sits on a pane. Cost: these are overlays the
+   user opens; none of them is on screen during normal playback. */
+
+html { color-scheme: dark; accent-color: var(--cx-accent); }
+html[data-scheme="light"] { color-scheme: light; }
+:root {
+  --cx-glass-shadow: inset 0 0 0 0.5px var(--cx-edge), inset 1px 1px 0 var(--cx-rim), inset -1px -1px 0 var(--cx-rim-low);
+  --cx-pane-shadow: var(--cx-glass-shadow), 0 14px 40px var(--cx-shadow);
+  --cx-sheet: color-mix(in srgb, var(--cx-bg) 46%, transparent);
+  --cx-motion: var(--cx-dur) var(--cx-ease);
+  --cx-pref-width: min(100%, 900px);
+}
+
+/* ---- sheets: the dimmed, blurred room behind the panes ---- */
+.interface, #dlpanel, #lyricshowcase, #songshowcase {
+  background: var(--cx-sheet);
+  -webkit-backdrop-filter: var(--cx-glass-filter);
+  backdrop-filter: var(--cx-glass-filter);
+  color: var(--cx-text);
+  transition: opacity var(--cx-motion), visibility var(--cx-motion);
+}
+#loadingscreen { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---- preferences: a sidebar pane and a content pane, floating with the same inset all round ---- */
+.interface { padding: var(--cx-s-3); gap: var(--cx-s-3); align-items: stretch; box-sizing: border-box; }
+.interface .sidebar, .interface .mainbar {
+  background: var(--cx-glass);
+  border-radius: var(--cx-r-window);
+  box-shadow: var(--cx-pane-shadow);
+  height: auto;
+  transition: transform var(--cx-motion);
+}
+.interface.fadeui .sidebar, .interface.fadeui .mainbar { transform: scale(0.98); }
+.interface .sidebar { padding: var(--cx-s-3) var(--cx-s-2); gap: var(--cx-s-1); box-sizing: border-box; justify-content: flex-start; }
+.interface .sidebar a {
+  width: 100%; margin: 0; height: 36px; flex: none; box-sizing: border-box;
+  border-radius: calc(var(--cx-r-window) - var(--cx-s-2));
+  padding: 0 var(--cx-s-2); text-indent: 0; gap: var(--cx-s-2);
+  font-size: 14.5px; font-weight: 550; color: var(--cx-text);
+  transition: background-color var(--cx-motion);
+}
+.interface .sidebar a .icon { margin-left: 0; width: 22px; flex: none; }
+.interface .sidebar a .icon svg { width: 20px; height: 20px; }
+.interface .sidebar a .name { line-height: 36px; color: inherit; }
+.interface .sidebar a svg, .interface .sidebar a path { fill: var(--cx-muted); }
+.interface .sidebar a:hover { background-color: var(--cx-hover); }
+.interface .sidebar a:hover svg, .interface .sidebar a:hover path { fill: var(--cx-text); }
+.interface .sidebar a:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: -2px; }
+.interface .mainbar { padding: 0 var(--cx-s-5) var(--cx-s-6); box-sizing: border-box; align-items: flex-start; scrollbar-width: thin; scrollbar-color: var(--cx-line) transparent; }
+.interface .mainbar section { align-items: flex-start; }
+/* section titles line up with the rows under them instead of floating in the middle */
+.interface .mainbar h4 { width: var(--cx-pref-width); text-align: left; font-size: 22px; font-weight: 750; letter-spacing: -0.01em; margin: var(--cx-s-6) 0 var(--cx-s-3); padding: 0 var(--cx-s-3); box-sizing: border-box; color: var(--cx-text); }
+.interface .mainbar > h4:first-child { margin-top: var(--cx-s-5); }
+.interface .mainbar p { width: var(--cx-pref-width); text-align: left; font-size: 14px; line-height: 1.5; padding: 0 var(--cx-s-3); box-sizing: border-box; color: var(--cx-muted); }
+.interface .mainbar .settingitem, .interface .mainbar .gapline, .interface .mainbar .bigsettingitem, .interface .mainbar .selectthemes,
+.accentpicker, .interface .mainbar .btnsbar, .interface .mainbar #changenote, .interface .mainbar .supportsection,
+.interface .mainbar #customcssbox, .interface .mainbar #customjsbox { width: var(--cx-pref-width); }
+.interface .mainbar .gapline { width: calc(var(--cx-pref-width) - var(--cx-s-6)); height: 1px; background-color: var(--cx-line); }
+.interface .mainbar .settingitem { border: 0; border-radius: var(--cx-r-control); padding: var(--cx-s-3); gap: var(--cx-s-4); box-sizing: border-box; transition: background-color var(--cx-motion); }
+.interface .mainbar .settingitem:hover { border: 0; background: var(--cx-hover); }
+.interface .mainbar .settingitem > div { margin: 0; }
+.interface .mainbar .settingitem .name { font-size: 15.5px; font-weight: 650; color: var(--cx-text); margin-bottom: 2px; }
+.interface .mainbar .settingitem .description { font-size: 13.5px; line-height: 1.45; color: var(--cx-muted); }
+.interface .mainbar .description a { color: var(--cx-accent-ink); }
+/* switches: a capsule track, filled with the accent when on */
+.interface .mainbar .settingitem .toggle .switch { font-size: 13px; width: 3.4em; height: 2em; }
+.interface .mainbar .settingitem .toggle .slider { border: 0; border-radius: 999px; background: color-mix(in srgb, var(--cx-text) 30%, transparent); box-shadow: inset 0 0 0 0.5px var(--cx-edge); transition: background-color var(--cx-motion); }
+.interface .mainbar .settingitem .toggle .slider:before { height: 1.6em; width: 1.6em; left: 0.2em; bottom: 0.2em; border-radius: 50%; background-color: var(--cx-text); transform: none; transition: transform var(--cx-motion), background-color var(--cx-motion); }
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider { border: 0; box-shadow: inset 0 0 0 0.5px var(--cx-edge); background: var(--cx-accent); }
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider:before { background-color: var(--cx-on-accent); transform: translateX(1.4em); }
+/* buttons, selects and fields: the control radius, a hairline, no shape change on hover */
+.interface .mainbar button, .interface .mainbar .btnsbar button, .interface .mainbar .bigsettingitem #downloadbtn,
+.interface .mainbar .settingitem .manualinp select, .interface .mainbar .settingitem .lyricsprefnudge button, .offlinecard button {
+  background: var(--cx-well); color: var(--cx-text); border: 0; box-shadow: inset 0 0 0 1px var(--cx-line);
+  border-radius: var(--cx-r-control); font-size: 14px; font-weight: 600;
+  transition: background-color var(--cx-motion), box-shadow var(--cx-motion);
+}
+.interface .mainbar button:hover, .interface .mainbar .btnsbar button:hover, .interface .mainbar .bigsettingitem #downloadbtn:hover,
+.interface .mainbar .settingitem .manualinp select:hover, .interface .mainbar .settingitem .lyricsprefnudge button:hover, .offlinecard button:hover {
+  border: 0; border-radius: var(--cx-r-control); background: var(--cx-hover); color: var(--cx-text); box-shadow: inset 0 0 0 1px var(--cx-accent);
+}
+.interface .mainbar .bigsettingitem #downloadbtn { background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: none; }
+.interface .mainbar .bigsettingitem #downloadbtn:hover { background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: inset 0 0 0 1px var(--cx-text); }
+.interface .mainbar .bigsettingitem { gap: var(--cx-s-2); padding: 0 var(--cx-s-3); box-sizing: border-box; }
+.interface .mainbar .settingitem .manualinp input[type="number"], .interface .mainbar .settingitem .manualinp input[type="time"],
+.interface .mainbar .settingitem .manualinp input[type="url"], .interface .mainbar .settingitem .manualinp input[type="text"],
+.interface .mainbar .bigsettingitem #downloadurl, .interface .mainbar .settingitem.cleanermute textarea,
+.interface .mainbar .settingitem .lyricsprefnudge span {
+  border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: var(--cx-r-control); background: var(--cx-well); color: var(--cx-text);
+  font-weight: 500; transition: box-shadow var(--cx-motion);
+}
+.interface .mainbar .settingitem .manualinp input[type="url"], .interface .mainbar .settingitem .manualinp input[type="text"],
+.interface .mainbar .bigsettingitem #downloadurl { height: 40px; padding: 0 var(--cx-s-3); box-sizing: border-box; font-size: 14px; }
+.interface .mainbar .settingitem .manualinp input:focus, .interface .mainbar .bigsettingitem #downloadurl:focus, .interface .mainbar .settingitem.cleanermute textarea:focus {
+  border: 0; color: var(--cx-text); box-shadow: inset 0 0 0 1px var(--cx-accent), 0 0 0 3px color-mix(in srgb, var(--cx-accent) 28%, transparent);
+}
+.interface .mainbar #customcssbox, .interface .mainbar #customjsbox { border-radius: var(--cx-r-control); box-shadow: inset 0 0 0 1px var(--cx-line); overflow: hidden; }
+
+/* ---- theme picker: each card is a small pane; the chosen one carries the accent ring ---- */
+.interface .mainbar .selectthemes { gap: var(--cx-s-3); margin: var(--cx-s-2) 0 var(--cx-s-4); padding: 0 var(--cx-s-1); box-sizing: border-box; }
+.interface .mainbar .selectthemes .themeitem {
+  width: calc(25% - 9px); min-width: 150px; padding: var(--cx-s-2); border: 0; border-radius: var(--cx-r-pane);
+  box-shadow: inset 0 0 0 1px transparent; transition: background-color var(--cx-motion), box-shadow var(--cx-motion);
+}
+.interface .mainbar .selectthemes .themeitem:hover { border: 0; background: var(--cx-hover); box-shadow: inset 0 0 0 1px var(--cx-line); }
+.interface .mainbar .selectthemes .themeitem.active { border: 0; background: color-mix(in srgb, var(--cx-accent) 14%, transparent); box-shadow: inset 0 0 0 2px var(--cx-accent); }
+.interface .mainbar .selectthemes .themeitem:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.interface .mainbar .selectthemes .themeitem h4 { width: auto; padding: 0; margin: 0; font-size: 14px; font-weight: 650; text-align: center; color: var(--cx-text); }
+.interface .mainbar .selectthemes .themeitem h5, .interface .mainbar .selectthemes .themeitem.active h5 { font-size: 12px; font-weight: 500; color: var(--cx-muted); }
+.themeswatch { height: 76px; border: 0; border-radius: calc(var(--cx-r-pane) - var(--cx-s-2)); box-shadow: inset 0 0 0 0.5px var(--cx-edge); }
+.themeswatch b { left: var(--cx-s-2); top: var(--cx-s-2); right: var(--cx-s-2); height: 16px; border-radius: 999px; }
+.themeswatch u { left: var(--cx-s-3); right: 38px; bottom: 14px; height: 3px; border-radius: 999px; }
+.accentpicker { gap: var(--cx-s-3); margin: 0 0 var(--cx-s-3); padding: 0 var(--cx-s-3); box-sizing: border-box; color: var(--cx-text); font-size: 14.5px; font-weight: 650; }
+.accentpicker .accentnote { font-size: 13px; font-weight: 400; color: var(--cx-muted); }
+#accentrow { gap: var(--cx-s-2); }
+.interface .mainbar button.accentdot { width: 26px; min-width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 0.5px var(--cx-edge); }
+.interface .mainbar button.accentdot:hover { border: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--cx-muted); }
+.interface .mainbar button.accentdot.active { border: 0; box-shadow: 0 0 0 2px var(--cx-glass-solid), 0 0 0 4px var(--cx-text); }
+
+/* ---- listening stats: large tabular figures on hairlines, bars in the accent (no boxes) ---- */
+.statcards { width: var(--cx-pref-width); gap: var(--cx-s-2) var(--cx-s-5); margin: var(--cx-s-2) 0 var(--cx-s-5); padding: 0 var(--cx-s-3); box-sizing: border-box; }
+.statcard { background: transparent; border: 0; border-top: 1px solid var(--cx-line); border-radius: 0; padding: var(--cx-s-3) 0 var(--cx-s-2); gap: 2px; }
+.statcard b { font-size: 28px; font-weight: 650; letter-spacing: -0.01em; color: var(--cx-text); font-variant-numeric: tabular-nums; }
+.statcard span { font-size: 13px; color: var(--cx-muted); }
+.statlists { width: var(--cx-pref-width); gap: var(--cx-s-6); padding: 0 var(--cx-s-3); box-sizing: border-box; }
+.statlists h5 { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cx-muted); margin-bottom: var(--cx-s-2); }
+.statrow { padding: var(--cx-s-2) 0; border-bottom: 1px solid var(--cx-line); font-size: 14px; color: var(--cx-text); }
+.statrow em { color: var(--cx-muted); font-variant-numeric: tabular-nums; }
+.statsnote { color: var(--cx-muted); font-size: 13px; }
+table.shortcuts { width: var(--cx-pref-width); font-size: 14px; }
+table.shortcuts td { padding: var(--cx-s-2) var(--cx-s-3); border-bottom: 1px solid var(--cx-line); color: var(--cx-text); }
+table.shortcuts td:last-child { color: var(--cx-muted); }
+kbd { background: var(--cx-well); border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: var(--cx-r-chip); padding: 2px var(--cx-s-2); color: var(--cx-text); }
+
+/* ---- downloads: one floating pane; its toolbar buttons are capsules, the primary one in the accent ---- */
+#dlpanel { background: var(--cx-sheet); padding: var(--cx-s-3); box-sizing: border-box; }
+#dlpanel::before {
+  content: ""; position: absolute; inset: var(--cx-s-3); z-index: -1; border-radius: var(--cx-r-window);
+  background: var(--cx-glass); box-shadow: var(--cx-pane-shadow);
+}
+#dlpanel { isolation: isolate; }
+#dlpanel .dlhead { padding: var(--cx-s-4) var(--cx-s-5) var(--cx-s-3); border-bottom: 1px solid var(--cx-line); gap: var(--cx-s-2); flex-wrap: wrap; }
+#dlpanel .dlhead h3 { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
+#dlpanel .dltoolbar { padding: var(--cx-s-3) var(--cx-s-5); gap: var(--cx-s-2); align-items: center; background: transparent; border-bottom: 1px solid var(--cx-line); }
+#dlpanel .dlhead .dltoolbar { padding: 0; border-bottom: 0; }
+#dlpanel .dlbody { padding: var(--cx-s-2) var(--cx-s-5) var(--cx-s-5); scrollbar-width: thin; scrollbar-color: var(--cx-line) transparent; }
+#dlpanel button {
+  border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: 999px; padding: var(--cx-s-2) var(--cx-s-3);
+  background: var(--cx-well); color: var(--cx-text); transition: background-color var(--cx-motion), box-shadow var(--cx-motion);
+}
+#dlpanel button:hover { background: var(--cx-hover); box-shadow: inset 0 0 0 1px var(--cx-accent); }
+#dlpanel button:focus-visible, #cmdbar input:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+#dlpanel button.dlprimary { background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: none; }
+#dlpanel button.dldanger { color: var(--cx-error); }
+#dlpanel h4 { margin: var(--cx-s-5) 0 var(--cx-s-2); font-size: 12px; font-weight: 650; letter-spacing: 0.06em; color: var(--cx-muted); }
+#dlpanel .dlrow { padding: var(--cx-s-2) 0; gap: var(--cx-s-3); border-bottom: 1px solid var(--cx-line); }
+#dlpanel .dlmeta, #dlpanel .dlnote { color: var(--cx-muted); }
+#dlpanel .dlbar { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--cx-text) 18%, transparent); }
+#dlpanel .dlbar > div { border-radius: 999px; background: var(--cx-progress); transition: width var(--cx-dur) linear; }
+#dlpanel .dlstate { border-radius: 999px; padding: var(--cx-s-1) var(--cx-s-2); background: var(--cx-well); color: var(--cx-text); box-shadow: inset 0 0 0 0.5px var(--cx-edge); }
+#dlpanel .dlstate.done { background: color-mix(in srgb, var(--cx-accent) 22%, transparent); color: var(--cx-text); }
+#dlpanel .dlstate.failed { background: color-mix(in srgb, var(--cx-error) 20%, transparent); color: var(--cx-text); }
+#dlpanel .dlstate.active { background: var(--cx-accent); color: var(--cx-on-accent); }
+#dlpanel .dlsearch { border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: var(--cx-r-control); padding: var(--cx-s-2) var(--cx-s-3); background: var(--cx-well); color: var(--cx-text); }
+#dlpanel .dlsearch:focus { outline: none; box-shadow: inset 0 0 0 1px var(--cx-accent), 0 0 0 3px color-mix(in srgb, var(--cx-accent) 28%, transparent); }
+#dlpanel .dlsearch::placeholder, #cmdbar input::placeholder { color: var(--cx-muted); opacity: 1; }
+
+/* ---- floating boxes: command palette, toast, right-click menu, go-to-URL. Tint, blur, edge, drop shadow, and the lit
+   rim drawn as a masked gradient ring ---- */
+#cmdbar .cmdbox, #dltoast, .mousectx, #gotourlslide .opendiv {
+  background: var(--cx-glass-strong);
+  -webkit-backdrop-filter: var(--cx-glass-filter);
+  backdrop-filter: var(--cx-glass-filter);
+  color: var(--cx-text);
+  border: 0;
+  box-shadow: inset 0 0 0 0.5px var(--cx-edge), 0 18px 48px var(--cx-shadow);
+}
+#cmdbar .cmdbox, .mousectx, #gotourlslide .opendiv { position: relative; }
+.mousectx { position: fixed; }
+#gotourlslide .opendiv { position: absolute; }
+#cmdbar .cmdbox::before, #dltoast::before, .mousectx::before, #gotourlslide .opendiv::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(135deg, var(--cx-rim) 0%, transparent 36%, transparent 64%, var(--cx-rim-low) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+#cmdbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--cx-sheet); }
+#cmdbar .cmdbox { width: 520px; border-radius: var(--cx-r-pane); padding: var(--cx-s-2); box-sizing: border-box; overflow: hidden; }
+/* the search field is a capsule well inside the pane; rows take the radius left after the pane's padding */
+#cmdbar input {
+  border: 0; border-radius: 999px; background: var(--cx-well); box-shadow: inset 0 0 0 0.5px var(--cx-edge);
+  padding: var(--cx-s-3) var(--cx-s-4); color: var(--cx-text); font-size: 14.5px;
+}
+#cmdbar ul { padding: var(--cx-s-2) 0 var(--cx-s-5); -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); scrollbar-width: none; }
+#cmdbar li { padding: var(--cx-s-2) var(--cx-s-3); border-radius: calc(var(--cx-r-pane) - var(--cx-s-2)); color: var(--cx-text); font-size: 13.5px; transition: background-color var(--cx-motion); }
+#cmdbar li:hover { background: var(--cx-hover); color: var(--cx-text); }
+#cmdbar li.cmdactive { background: color-mix(in srgb, var(--cx-accent) 24%, transparent); color: var(--cx-text); box-shadow: inset 0 0 0 0.5px var(--cx-accent); }
+#cmdbar li .cmdhint, #cmdbar li.cmdactive .cmdhint, #cmdbar li:hover .cmdhint { color: var(--cx-muted); font-variant-numeric: tabular-nums; }
+/* toast: a capsule */
+#dltoast { border-radius: 999px; padding: var(--cx-s-2) var(--cx-s-4); bottom: var(--cx-s-6); transition: opacity var(--cx-motion); }
+#dltoast .dltoastbtn { border-radius: 999px; margin-left: var(--cx-s-3); padding: var(--cx-s-1) var(--cx-s-3); background: var(--cx-accent); color: var(--cx-on-accent); }
+/* right-click menu and go-to-URL box */
+.mousectx { border-radius: var(--cx-r-control); overflow: hidden; padding: var(--cx-s-1); width: 210px; transition: opacity var(--cx-motion), visibility var(--cx-motion); }
+.mousectx li { border: 0; border-radius: calc(var(--cx-r-control) - var(--cx-s-1)); color: var(--cx-text); font-size: 13.5px; font-weight: 550; height: 30px; transition: background-color var(--cx-motion); }
+.mousectx li .icon svg { fill: var(--cx-muted); }
+.mousectx li:hover { scale: none; border: 0; background: var(--cx-accent); color: var(--cx-on-accent); }
+.mousectx li:hover svg { fill: var(--cx-on-accent); }
+#gotourlslide .opendiv { border-radius: var(--cx-r-window); min-width: min(800px, 92vw); padding: var(--cx-s-5); box-sizing: border-box; }
+#gotourlslide .opendiv span { color: var(--cx-muted); }
+#gotourlslide .opendiv input, #gotourlslide .opendiv button {
+  border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: var(--cx-r-control); background: var(--cx-well); color: var(--cx-text);
+  transition: background-color var(--cx-motion), box-shadow var(--cx-motion);
+}
+#gotourlslide .opendiv input:hover, #gotourlslide .opendiv input:focus, #gotourlslide .opendiv button:hover {
+  border-radius: var(--cx-r-control); background: var(--cx-hover); color: var(--cx-text); box-shadow: inset 0 0 0 1px var(--cx-accent);
+}
+#gotourlslide .closediv { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--cx-sheet); }
+#gotourlslide input.invalid, .manualinp input.invalid { outline: 2px solid var(--cx-error); }
+
+/* ---- lyrics view: the lines sit on one pane; the page stays visible (blurred) either side of it ---- */
+#lyricshowcase { background: var(--cx-sheet); }
+#lyricshowcase .lyricpanel {
+  margin: var(--cx-s-3) 0; padding: var(--cx-s-4) var(--cx-s-4) 0;
+  background: var(--cx-glass); border-radius: var(--cx-r-window); box-shadow: var(--cx-pane-shadow);
+  transition: transform var(--cx-motion);
+}
+#lyricshowcase.fadelyricshowcase .lyricpanel { transform: scale(0.98); }
+#lyricshowcase .lyrichead { padding: 0 var(--cx-s-2) var(--cx-s-3); gap: var(--cx-s-3); }
+#lyricshowcase .lyrictrack { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+#lyricshowcase .lyricbtn { border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: 999px; padding: 0 var(--cx-s-3); transition: background-color var(--cx-motion), box-shadow var(--cx-motion); }
+#lyricshowcase .lyricgroup { gap: 2px; padding: 2px; border-radius: 999px; background: var(--cx-well); box-shadow: inset 0 0 0 0.5px var(--cx-edge); }
+#lyricshowcase .lyricgroup .lyricbtn { box-shadow: none; background: transparent; height: 24px; min-width: 24px; }
+#lyricshowcase .lyricbtn:hover { background: var(--cx-hover); box-shadow: inset 0 0 0 1px var(--cx-accent); }
+#lyricshowcase .lyricgroup .lyricbtn:hover { box-shadow: none; }
+#lyricshowcase .lyricbtn.lyricprimary, #lyricshowcase .lyricmsgactions .lyricbtn { background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: none; }
+#lyricshowcase .lyricsearch { padding: var(--cx-s-3) var(--cx-s-2); gap: var(--cx-s-2); }
+#lyricshowcase .lyricsearch input { border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: 999px; padding: 0 var(--cx-s-4); }
+#lyricshowcase .lyriccol .lyricline { border-radius: var(--cx-r-control); padding: var(--cx-s-2) var(--cx-s-3); transition: color var(--cx-motion), background-color var(--cx-motion); }
+#lyricshowcase .lyriccol .lyricactive { background: var(--cx-hover); }
+
+/* ---- song showcase: cover, title and position on one pane ---- */
+#songshowcase { background: var(--cx-sheet); color: var(--cx-text); padding: var(--cx-s-3); box-sizing: border-box; isolation: isolate; }
+#songshowcase::before {
+  content: ""; position: absolute; inset: var(--cx-s-3); z-index: -1; border-radius: var(--cx-r-window);
+  background: var(--cx-glass); box-shadow: var(--cx-pane-shadow);
+}
+#songshowcase .row .coverimage img { border-radius: var(--cx-r-pane); }
+#songshowcase h4 { font-size: 24px; font-weight: 500; color: var(--cx-muted); }
+#songshowcase #songshowcasesongtitle { font-size: 40px; font-weight: 750; letter-spacing: -0.02em; color: var(--cx-text); }
+#songshowcase #songshowcasechapter { font-size: 16px; color: var(--cx-muted); }
+#songshowcase .timestampbar > div { font-size: 15px; color: var(--cx-muted); font-variant-numeric: tabular-nums; }
+#songshowcase .progfullbar { height: 4px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--cx-text) 18%, transparent); }
+#songshowcase .progfullbar #progfillbar { background: var(--cx-progress); transition: width 1s linear; }
+#songshowcase .closebtn { right: var(--cx-s-6); top: var(--cx-s-6); width: 36px; height: 36px; border-radius: 50%; background: var(--cx-well); transition: opacity var(--cx-motion); }
+#songshowcase .closebtn svg { fill: var(--cx-text); width: 60%; height: 60%; }
+
+/* ---- small pieces ---- */
+.offlinenotice { background: var(--cx-bg); }
+.offlinecard { background: var(--cx-glass); border-radius: var(--cx-r-window); box-shadow: var(--cx-pane-shadow); padding: var(--cx-s-6); }
+.offlinecard h2 { color: var(--cx-text); font-size: 22px; }
+.offlinecard p { color: var(--cx-muted); opacity: 1; }
+.offlinecard button { padding: var(--cx-s-2) var(--cx-s-5); }
+#scrollerbtn { border: 0; background: var(--cx-glass-strong); box-shadow: var(--cx-pane-shadow); transition: opacity var(--cx-motion), visibility var(--cx-motion); }
+#scrollerbtn svg { fill: var(--cx-text); }
+.scrlbtnactive { border: 0 !important; box-shadow: inset 0 0 0 1.5px var(--cx-accent), 0 14px 40px var(--cx-shadow); }
+.scrlbtnactive svg { fill: var(--cx-accent) !important; }
+
+/* panes that open from display:none get the same entry: a short fade, scaling up from 0.98 */
+#dlpanel, #cmdbar .cmdbox { transition: opacity var(--cx-motion), transform var(--cx-motion); }
+@starting-style {
+  #dlpanel, #cmdbar .cmdbox { opacity: 0; transform: scale(0.98); }
+}
+
+/* narrow windows (the minimum is 720 x 480) */
+@media (max-width: 900px) {
+  .interface .sidebar { min-width: 176px; }
+  .interface .mainbar { padding: 0 var(--cx-s-2) var(--cx-s-5); }
+  .interface .mainbar .selectthemes .themeitem { width: calc(33.3% - 8px); min-width: 120px; }
+  .statcards { gap: var(--cx-s-2) var(--cx-s-3); }
+}
+
+/* ---- fallbacks ---- */
+/* Reduce Transparency: the Solid look. Opaque surfaces, no blur, a plain hairline instead of the lit rim. */
+@media (prefers-reduced-transparency: reduce) {
+  .interface, #dlpanel, #lyricshowcase, #songshowcase { background: var(--cx-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .interface .sidebar, .interface .mainbar, #dlpanel::before, #lyricshowcase .lyricpanel, #songshowcase::before, .offlinecard {
+    background: var(--cx-glass-solid); box-shadow: inset 0 0 0 1px var(--cx-line);
+  }
+  #cmdbar .cmdbox, #dltoast, .mousectx, #gotourlslide .opendiv, #scrollerbtn {
+    background: var(--cx-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px var(--cx-line), 0 18px 48px var(--cx-shadow);
+  }
+  #cmdbar .cmdbox::before, #dltoast::before, .mousectx::before, #gotourlslide .opendiv::before { display: none; }
+}
+/* No backdrop-filter: the tint alone would show the page sharp behind text, so go solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .interface, #dlpanel, #lyricshowcase, #songshowcase { background: var(--cx-bg); }
+  .interface .sidebar, .interface .mainbar, #dlpanel::before, #lyricshowcase .lyricpanel, #songshowcase::before { background: var(--cx-glass-solid); }
+  #cmdbar .cmdbox, #dltoast, .mousectx, #gotourlslide .opendiv, #scrollerbtn { background: var(--cx-glass-solid); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interface, .mousectx, #lyricshowcase, #songshowcase, #dltoast, #scrollerbtn, #dlpanel, #cmdbar .cmdbox { transition: none; }
+  .interface .sidebar, .interface .mainbar, #lyricshowcase .lyricpanel { transition: none; transform: none; }
+  .interface *, .mousectx *, #dlpanel *, #cmdbar *, #lyricshowcase *, #songshowcase * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

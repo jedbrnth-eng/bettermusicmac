@@ -1,0 +1,963 @@
+.interface {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  visibility: visible;
+  opacity: 1;
+  transition:
+    0.25s ease-in-out opacity,
+    0.25s ease-in-out visibility;
+  background-color: var(--rgba2);
+  backdrop-filter: blur(5px);
+}
+
+.fadeui {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.interface .sidebar {
+  width: 15%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: var(--200);
+}
+.interface .sidebar a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 40px;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--950);
+  text-decoration: none;
+  text-indent: 10px;
+  transition: all 0.2s ease-in-out;
+
+  &:hover {
+    background-color: var(--400);
+  }
+  & svg {
+    fill: var(--950);
+  }
+}
+.interface .sidebar a .icon {
+  margin-left: 5px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.interface .sidebar a .name {
+  height: 100%;
+  line-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.interface .mainbar {
+  width: 85%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+}
+
+.interface .mainbar h4 {
+  font-size: 35px;
+  font-weight: 900;
+  margin: 30px 0px;
+  color: var(--400);
+}
+.interface .mainbar p {
+  text-align: center;
+  font-size: 24px;
+  margin: 10px 0px;
+  color: var(--200);
+  width: 80%;
+}
+.interface .mainbar section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 100%;
+}
+.interface .mainbar .settingitem {
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70%;
+  border: solid 2px rgba(0, 0, 0, 0);
+  color: var(--200);
+  transition: all 0.2s ease-in-out;
+}
+.interface .mainbar .settingitem:hover {
+  border-left: solid 2px var(--600);
+  border-right: solid 2px var(--600);
+}
+.interface .mainbar .settingitem > div {
+  margin: 0px 10px;
+  width: 50%;
+}
+.interface .mainbar .gapline {
+  width: 70%;
+  height: 2px;
+  background-color: var(--600);
+  /* margin: 10px 0px; */
+}
+
+.interface .mainbar .settingitem .name {
+  font-size: 25px;
+  font-weight: 700;
+  color: var();
+}
+.interface .mainbar .settingitem .description {
+  font-size: 18px;
+  font-weight: 300;
+  color: var();
+  white-space: nowrap;
+}
+.interface .mainbar .settingitem .toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.interface .mainbar .settingitem .toggle .switch {
+  font-size: 17px;
+  position: relative;
+  display: inline-block;
+  width: 3.5em;
+  height: 2em;
+}
+.interface .mainbar .settingitem .toggle .switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.interface .mainbar .settingitem .toggle .slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  border: 2px solid var(--200);
+  border-radius: 50px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.interface .mainbar .settingitem .toggle .slider:before {
+  position: absolute;
+  content: "";
+  height: 1.4em;
+  width: 1.4em;
+  left: 0.2em;
+  bottom: 0.2em;
+  background-color: var(--200);
+  border-radius: inherit;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  transform: translateY(1px);
+}
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider {
+  box-shadow: 0 0 20px var(--boxshadow600);
+  border: 2px solid var(--600);
+}
+.interface
+  .mainbar
+  .settingitem
+  .toggle
+  .switch
+  input:checked
+  + .slider:before {
+  background-color: var(--600);
+  transform: translate(1.5em, 1px);
+}
+.interface .mainbar .settingitem .manualinp {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.interface .mainbar .settingitem .manualinp select {
+  appearance: none;
+  text-align: center;
+  width: 240px;
+  height: 45px;
+  background-color: var(--950);
+  color: var(--200);
+  border: solid var(--200) 2px;
+  border-radius: 50px;
+  outline: none;
+  font-size: 18px;
+  transition: all 0.4s ease-in-out;
+  &:hover {
+    border: solid 2px var(--800);
+    border-radius: 8px;
+  }
+}
+.interface .mainbar .settingitem .manualinp input[type="number"],
+.interface .mainbar .settingitem .manualinp input[type="time"] {
+  text-align: center;
+  width: 60px;
+  height: 35px;
+  font-size: 16px;
+  font-weight: 700;
+  background-color: rgba(0, 0, 0, 0);
+  border: solid 2px var(--200);
+  border-radius: 50px;
+  color: var(--200);
+  transition: all 0.4s ease-in-out;
+  &:focus {
+    border: solid 2px var(--600);
+    color: var(--600);
+    box-shadow: 0 0 20px var(--boxshadow600);
+  }
+}
+
+.interface .mainbar .settingitem .manualinp input[type="url"] {
+  width: 90%;
+  height: 35px;
+  font-size: 20px;
+  font-weight: 700;
+  background-color: rgba(0, 0, 0, 0);
+  color: var(--200);
+  border-bottom: solid 2px var(--200);
+  transition: all 0.4s ease-in-out;
+  &:focus {
+    border-bottom: solid 2px var(--600);
+    color: var(--600);
+  }
+}
+.interface .mainbar .settingitem .manualinp input[type="text"] {
+  width: 90%;
+  height: 35px;
+  font-size: 20px;
+  font-weight: 700;
+  background-color: rgba(0, 0, 0, 0);
+  color: var(--200);
+  border-bottom: solid 2px var(--200);
+  transition: all 0.4s ease-in-out;
+  &:focus {
+    border-bottom: solid 2px var(--600);
+    color: var(--600);
+  }
+}
+
+.interface .mainbar .bigsettingitem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 70%;
+}
+.interface .mainbar .bigsettingitem #downloadurl {
+  width: calc(98% - 120px);
+  height: 45px;
+  font-size: 20px;
+  font-weight: 700;
+  background-color: rgba(0, 0, 0, 0);
+  color: var(--200);
+  border-bottom: solid 2px var(--200);
+  transition: all 0.4s ease-in-out;
+  &:focus {
+    border-bottom: solid 2px var(--600);
+    color: var(--600);
+  }
+}
+.interface .mainbar .bigsettingitem #downloadbtn {
+  cursor: pointer;
+  width: 120px;
+  height: 45px;
+  font-size: 18px;
+  font-weight: 500;
+  background-color: var(--950);
+  color: var(--200);
+  border: solid var(--200) 2px;
+  border-radius: 50px;
+  transition: all 0.4s ease-in-out;
+  &:hover {
+    border: solid 2px var(--800);
+    border-radius: 8px;
+  }
+}
+.interface .mainbar #downloaderstatusspan {
+  margin: 30px 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--200);
+}
+.interface .mainbar .selectthemes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 90%;
+  margin: 25px 0px;
+}
+.interface .mainbar .selectthemes .themeitem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 22.5%;
+  padding: 0px 20px;
+  border: solid 2px rgba(0, 0, 0, 0);
+  transition: all 0.4s ease-in-out;
+  border-radius: 10px;
+  &:hover {
+    cursor: pointer;
+    background: var(--rgba2);
+    border: solid 2px var(--200);
+  }
+  &.active {
+    background: var(--rgba);
+    border: solid 2px var(--600);
+  }
+  &.active h4 {
+    color: var(--950);
+  }
+  &.active h5 {
+    color: var(--800);
+  }
+}
+.interface .mainbar .selectthemes .themeitem .themeinfo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  margin: 40px 0px 60px 0px;
+}
+.themeinfo {
+  text-align: center;
+}
+.interface .mainbar .selectthemes .themeitem h4 {
+  display: inline-block;
+  font-size: 24px;
+  color: var(--50);
+  margin: 0;
+}
+.interface .mainbar .selectthemes .themeitem h5 {
+  display: inline-block;
+  font-size: 18px;
+  color: var(--200);
+}
+.interface .mainbar .selectthemes .themeitem img {
+  width: 100%;
+  margin: 20px 0px;
+}
+.interface .mainbar button {
+  cursor: pointer;
+  outline: none;
+  background: var(--950);
+  color: var(--200);
+  font-size: 20px;
+  font-weight: 800;
+  transition: all 0.4s ease-in-out;
+  padding: 16px 14px;
+  border: solid 2px var(--200);
+  border-radius: 20px;
+  &:hover {
+    border: solid 2px var(--800);
+    border-radius: 10px;
+  }
+}
+
+.interface .mainbar #customjsbox {
+  width: 80%;
+  height: 900px;
+  font-size: 18px;
+}
+.interface .mainbar #customcssbox {
+  width: 80%;
+  height: 900px;
+  font-size: 18px;
+}
+.interface .mainbar .btnsbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80%;
+  height: 60px;
+  margin: 20px 0px;
+  gap: 20px;
+}
+.interface .mainbar .btnsbar button {
+  cursor: pointer;
+  outline: none;
+  background: var(--950);
+  color: var(--200);
+  font-size: 20px;
+  font-weight: 800;
+  transition: all 0.4s ease-in-out;
+  padding: 16px 14px;
+  border: solid 2px var(--200);
+  border-radius: 20px;
+  &:hover {
+    border: solid 2px var(--800);
+    border-radius: 10px;
+  }
+}
+
+.interface .mainbar .supportsection {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  width: 70%;
+  height: 500px;
+  margin: 20px 0px;
+}
+
+.interface .mainbar .supportsection .description {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  & p {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--50);
+    margin: 20px 0px;
+  }
+}
+.interface .mainbar .supportsection .linkicons {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  min-width: 150px;
+  gap: 40px;
+}
+.interface .mainbar .supportsection .linkicons .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 60px;
+  transition: all 0.4s ease-in-out;
+  & svg {
+    transition: all 0.4s ease-in-out;
+    fill: var(--50);
+    height: 100%;
+  }
+  &:hover {
+    scale: 1.1;
+  }
+  &:hover svg {
+    fill: var(--200);
+  }
+}
+
+.interface .mainbar #changenote {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  width: 70%;
+}
+.interface .mainbar #changenote hr {
+  background: var(--400);
+  outline: none;
+  border: none;
+  border: solid 1px var(--400);
+  height: 0px;
+  width: 100%;
+}
+.interface .mainbar #changenote > a {
+  padding: 20px;
+  width: 100%;
+  color: var(--50);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+  transition: all 0.4s ease-in-out;
+  border-left: solid 2px rgba(0, 0, 0, 0);
+  border-right: solid 2px rgba(0, 0, 0, 0);
+  &:hover {
+    background: var(--rgba2);
+    border-left: solid 2px var(--400);
+    border-right: solid 2px var(--400);
+  }
+}
+.interface .mainbar #changenote a > .note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+}
+.interface .mainbar #changenote a > .note > h3 {
+  font-size: 28px;
+  color: var(--400);
+  margin: 20px 15px;
+}
+.interface .mainbar #changenote a > .note > p {
+  font-size: 20px;
+  margin: 5px 0px;
+}
+.interface .mainbar #changenote a > .note > p > a {
+  color: var(--200);
+  font-weight: 700;
+  transition: all 0.4s ease-in-out;
+  &:hover {
+    color: var(--400);
+  }
+}
+.interface .mainbar #changenote a > .note > .date {
+  margin: 20px 15px;
+  font-size: 24px;
+  color: var(--200);
+}
+
+/* ==== lyrics view ==== */
+/* Colours are the preset's --cx-* tokens only (core/themes.js; test/theme-contrast.test.js checks text and muted text
+   against every surface, glass included), so the view follows every preset. SoundCloud's player bar stays visible and
+   clickable (its Lyrics button shows that the view is open): app/lib/js/lyrics.js measures the bar and cuts its shape
+   out of the sheet ([data-cut], clip-path). Without a measurement the sheet simply stops above the bar. */
+#lyricshowcase {
+  --lyric-size: 20px;
+  --lyric-bottom: 64px; /* room for the page's player bar; measured each time the view opens */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: var(--lyric-bottom);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  opacity: 1;
+  visibility: visible;
+  transition: 0.25s ease-in-out opacity, 0.25s ease-in-out visibility;
+  background: var(--cx-bg);
+  color: var(--cx-text);
+}
+#lyricshowcase[data-cut] { bottom: 0; padding-bottom: var(--lyric-bottom); box-sizing: border-box; }
+.fadelyricshowcase {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+/* controls that have nothing to act on are not shown: timing needs synced lines, size and copy need lines */
+#lyricshowcase:not([data-state="synced"]) .lyricgroup.lyrictiming,
+#lyricshowcase:not([data-state="synced"]):not([data-state="plain"]) .lyricgroup.lyricsizing,
+#lyricshowcase:not([data-state="synced"]):not([data-state="plain"]) .lyricbtn[data-lyrics="copy"],
+#lyricshowcase[data-state="off"] .lyricbtn[data-lyrics="search"], #lyricshowcase[data-state="idle"] .lyricbtn[data-lyrics="search"] { display: none; }
+#lyricshowcase .closediv { flex: 1 1 0; min-width: 0; }
+#lyricshowcase .lyricpanel { flex: 0 1 720px; min-width: 0; width: min(720px, 100%); display: flex; flex-direction: column; padding: 18px 20px 0; box-sizing: border-box; }
+#lyricshowcase .lyrichead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0 12px 12px; border-bottom: 1px solid var(--cx-line); }
+#lyricshowcase .lyricmeta { flex: 1 1 200px; min-width: 0; }
+#lyricshowcase .lyrictrack { font-size: 16px; font-weight: 650; color: var(--cx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lyricshowcase .lyricstate { font-size: 12px; color: var(--cx-muted); min-height: 16px; margin-top: 2px; }
+#lyricshowcase .lyrictools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+#lyricshowcase .lyricgroup { display: flex; align-items: center; gap: 4px; }
+#lyricshowcase .lyricoffset { min-width: 50px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--cx-text); }
+#lyricshowcase .lyricbtn {
+  appearance: none; height: 28px; min-width: 28px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--cx-line); background: var(--cx-well); color: var(--cx-text); font: 600 12px/1 inherit; font-family: inherit; white-space: nowrap;
+}
+#lyricshowcase .lyricgroup .lyricbtn { padding: 0 8px; }
+#lyricshowcase .lyricbtn[data-lyrics="offset-down"], #lyricshowcase .lyricbtn[data-lyrics="offset-up"] { font-size: 16px; }
+#lyricshowcase .lyricbtn:hover { background: var(--cx-hover); border-color: var(--cx-accent); }
+#lyricshowcase .lyricbtn:focus-visible, #lyricshowcase .lyricline:focus-visible, #lyricshowcase .lyricsearch input:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+#lyricshowcase .lyricbtn.lyricprimary { background: var(--cx-accent); border-color: var(--cx-accent); color: var(--cx-on-accent); }
+#lyricshowcase .lyricbtn.lyricclose { font-size: 18px; line-height: 26px; padding: 0 8px; }
+#lyricshowcase .lyricsearch { display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid var(--cx-line); }
+#lyricshowcase .lyricsearch[hidden] { display: none; }
+#lyricshowcase .lyricsearch input {
+  flex: 1 1 0; min-width: 0; height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: 8px; font-size: 14px;
+  border: 1px solid var(--cx-line); background: var(--cx-well); color: var(--cx-text);
+}
+#lyricshowcase .lyricsearch input::placeholder { color: var(--cx-muted); }
+#lyricshowcase .lyricsearch .lyricbtn { height: 32px; }
+#lyricshowcase .lyriccol {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 22px 0 40vh; outline: none;
+  display: flex; flex-direction: column; align-items: stretch;
+  /* lines fade out at the top and bottom edge instead of being cut (a mask: no colour involved) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, currentColor 22px, currentColor calc(100% - 84px), transparent calc(100% - 6px));
+  mask-image: linear-gradient(to bottom, transparent 0, currentColor 22px, currentColor calc(100% - 84px), transparent calc(100% - 6px));
+  scrollbar-width: thin; scrollbar-color: var(--cx-line) transparent;
+}
+#lyricshowcase .lyriccol .lyricline {
+  font-size: var(--lyric-size); line-height: 1.35; font-weight: 500; color: var(--cx-muted);
+  margin: 0; padding: 6px 12px; border-radius: 8px; text-align: left; overflow-wrap: anywhere;
+  box-shadow: inset 3px 0 0 transparent; transition: color 0.2s ease, background-color 0.2s ease;
+}
+#lyricshowcase[data-align="center"] .lyriccol .lyricline { text-align: center; }
+#lyricshowcase .lyriccol .lyricline[role="button"] { cursor: pointer; }
+#lyricshowcase .lyriccol .lyricline[role="button"]:hover { background: var(--cx-hover); color: var(--cx-text); }
+#lyricshowcase .lyriccol .lyricactive { color: var(--cx-text); font-weight: 700; background: var(--cx-well); box-shadow: inset 3px 0 0 var(--cx-accent); }
+#lyricshowcase[data-align="center"] .lyriccol .lyricactive { box-shadow: inset 0 -2px 0 var(--cx-accent); }
+#lyricshowcase .lyricmsg { margin: auto; max-width: 520px; text-align: center; padding: 24px 12px; }
+#lyricshowcase .lyricmsgtitle { font-size: 20px; font-weight: 650; color: var(--cx-text); }
+#lyricshowcase .lyricmsghint { font-size: 14px; line-height: 1.45; color: var(--cx-muted); margin-top: 8px; overflow-wrap: anywhere; }
+#lyricshowcase .lyricmsgactions { margin-top: 16px; display: flex; gap: 8px; justify-content: center; }
+#lyricshowcase .lyricmsgactions .lyricbtn { height: 32px; padding: 0 14px; background: var(--cx-accent); border-color: var(--cx-accent); color: var(--cx-on-accent); }
+@media (max-width: 720px) {
+  #lyricshowcase .closediv { display: none; }
+  #lyricshowcase .lyricpanel { padding: 12px 12px 0; }
+  #lyricshowcase .lyrictools { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lyricshowcase, #lyricshowcase .lyriccol .lyricline { transition: none; }
+}
+/* ==== end lyrics view ==== */
+
+/* ==== lyrics preferences ==== */
+.interface .mainbar .settingitem .lyricsprefnudge { display: flex; align-items: center; gap: 8px; justify-content: flex-end; flex: none; }
+.interface .mainbar .settingitem .lyricsprefnudge button {
+  appearance: none; height: 38px; padding: 0 14px; border-radius: 50px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap;
+  border: 1px solid var(--cx-line); background: var(--cx-well); color: var(--cx-text);
+}
+.interface .mainbar .settingitem .lyricsprefnudge button:hover { background: var(--cx-hover); border-color: var(--cx-accent); }
+.interface .mainbar .settingitem .lyricsprefnudge button:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.interface .mainbar .settingitem .lyricsprefnudge span { min-width: 64px; height: 38px; line-height: 38px; box-sizing: border-box; border-radius: 10px; background: var(--cx-well); text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--cx-text); }
+.interface .mainbar .settingitem #lyricspreftrack { color: var(--cx-text); font-weight: 600; }
+/* ==== end lyrics preferences ==== */
+
+#songshowcase {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    0.25s ease-in-out opacity,
+    0.25s ease-in-out visibility;
+  background-color: var(--rgba2);
+  backdrop-filter: blur(5px);
+  color: var(--200);
+}
+#songshowcase .row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 70%;
+}
+#songshowcase .row .coverimage {
+  height: 60%;
+  margin: 0px 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  & img {
+    height: 100%;
+  }
+}
+#songshowcase .smallrow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 15%;
+}
+#songshowcase .closebtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  position: absolute;
+  right: 25px;
+  top: 25px;
+  opacity: 0;
+  transition: all 0.2s ease-in-out;
+  & svg {
+    transition: all 0.2s ease-in-out;
+    fill: var(--200);
+    width: 100%;
+    height: 100%;
+  }
+  &:hover svg {
+    fill: var(--50);
+  }
+}
+#songshowcase:hover .closebtn {
+  opacity: 1;
+}
+
+#songshowcase .detail {
+  height: 60%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  flex-direction: column;
+}
+#songshowcase h4 {
+  font-size: 30px;
+  color: var(--200);
+}
+#songshowcase #songshowcasesongtitle {
+  font-size: 40px;
+  color: var(--50);
+}
+/* Mix chapters: the sub-track playing inside a mix (empty = takes no space) */
+#songshowcase #songshowcasechapter {
+  font-size: 20px;
+  margin-top: 8px;
+  color: var(--accent, var(--100));
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#songshowcase #songshowcasechapter:empty { display: none; }
+#songshowcase .bottomrow {
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: column;
+}
+#songshowcase .timestampbar {
+  width: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 75px;
+}
+#songshowcase .timestampbar > div {
+  width: 50%;
+  font-size: 24px;
+  color: var(--200);
+  text-align: left;
+}
+#songshowcase .timestampbar #songshowcaseendtime {
+  text-align: right;
+}
+#songshowcase .progfullbar {
+  width: 95%;
+  height: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+#songshowcase .progfullbar #progfillbar {
+  width: 73%;
+  height: 100%;
+  transition: all 1s linear;
+  background: var(--200);
+}
+
+.fadesongshowcase {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+#scrollerbtn {
+  position: fixed;
+  bottom: 60px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    0.25s ease-in-out opacity,
+    0.25s ease-in-out visibility,
+    0.25s ease-in-out border;
+  border: solid 1px var(--200);
+  border-radius: 50%;
+  background: var(--800);
+  & svg {
+    transition: 0.25s ease-in-out all;
+    fill: var(--50);
+    width: 50%;
+    height: 50%;
+  }
+}
+
+.scrlbtnvis {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.scrlbtnactive {
+  border: solid 1px var(--600) !important;
+  & svg {
+    fill: var(--600) !important;
+    width: 70%;
+    height: 70%;
+  }
+}
+
+
+/* ===== BetterMusicMac additions ===== */
+.interface .sidebar { background: var(--cx-well); box-shadow: inset -0.5px 0 0 var(--cx-line); }
+.interface .sidebar a:hover { background-color: var(--cx-hover); }
+.interface .mainbar { background: transparent; color: var(--cx-text); }
+
+/* theme cards */
+.interface .mainbar .selectthemes { flex-wrap: wrap; justify-content: flex-start; gap: 14px; width: 100%; margin: 18px 0; }
+.interface .mainbar .selectthemes .themeitem { width: calc(25% - 11px); min-width: 150px; padding: 10px; }
+.interface .mainbar .selectthemes .themeitem .themeinfo { margin: 8px 0 4px; }
+.interface .mainbar .selectthemes .themeitem h4 { font-size: 17px; }
+.interface .mainbar .selectthemes .themeitem h5 { font-size: 13px; }
+.interface .mainbar .selectthemes .themeitem:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.themeswatch { width: 100%; height: 74px; border-radius: 8px; position: relative; border: 1px solid var(--cx-line); overflow: hidden; }
+.themeswatch i { position: absolute; right: 10px; bottom: 10px; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 14px currentColor; }
+.accentpicker { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; color: var(--200); font-size: 15px; }
+#accentrow { display: flex; gap: 10px; }
+.interface .mainbar button.accentdot { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+.interface .mainbar button.accentdot.active { border-color: var(--cx-text); box-shadow: 0 0 0 2px var(--cx-line); }
+
+/* stats */
+.statcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 10px 0 18px; }
+.statcard { background: var(--cx-well); border: 1px solid var(--cx-line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.statcard b { font-size: 26px; font-weight: 700; color: var(--50); font-variant-numeric: tabular-nums; }
+.statcard span { font-size: 13px; color: var(--200); }
+.statlists { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.statlists h5 { font-size: 15px; color: var(--400); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em; }
+.statrow { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--cx-line); font-size: 15px; }
+.statrow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statrow em { font-style: normal; color: var(--200); font-variant-numeric: tabular-nums; }
+.statsnote { color: var(--200); font-size: 14px; margin-right: auto; align-self: center; }
+
+/* shortcuts */
+table.shortcuts { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.shortcuts td { padding: 9px 6px; border-bottom: 1px solid var(--cx-line); color: var(--50); }
+table.shortcuts td:last-child { text-align: right; color: var(--200); }
+kbd { background: var(--cx-well); border: 1px solid var(--cx-line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; font: 12px ui-monospace, Menlo, monospace; color: var(--50); }
+
+/* go-to-URL feedback */
+#gotourlslide input.invalid { animation: cx-shake .3s; outline: 2px solid var(--cx-error); }
+@keyframes cx-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.interface .sidebar a, .interface .sidebar a .name { color: var(--50); }
+.interface .sidebar a svg, .interface .sidebar a path { fill: var(--50); }
+.interface .sidebar a:hover { color: var(--cx-text); }
+.interface .mainbar .selectthemes .themeitem.active h4 { color: var(--50); }
+.interface .mainbar .selectthemes .themeitem.active h5 { color: var(--400); }
+
+/* readable links on the dark settings pages (browser-default blue was unreadable) */
+.interface .mainbar .description a { color: var(--200); text-decoration: underline; }
+.interface .mainbar .description a:hover { color: var(--cx-text); }
+
+/* Shown over the SoundCloud view when the page can't load (offline etc.); settings (z-index 3) stay usable. */
+.offlinenotice { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: var(--cx-bg); color: var(--cx-text); }
+.offlinenotice[hidden] { display: none; }
+.offlinecard { max-width: 460px; padding: 32px; text-align: center; }
+.offlinecard h2 { font-size: 26px; margin-bottom: 12px; color: var(--200); }
+.offlinecard p { font-size: 16px; line-height: 1.45; opacity: .85; margin-bottom: 22px; }
+.offlinecard button { font: inherit; font-size: 16px; padding: 10px 22px; border-radius: 10px; border: 2px solid var(--600); background: transparent; color: var(--cx-text); cursor: pointer; }
+.offlinecard button:hover { background: var(--600); color: var(--cx-on-accent); }
+.manualinp input.invalid { outline: 2px solid var(--cx-error); }
+
+/* Narrow windows (min size is 720x480): keep sidebar labels on one line and let descriptions wrap instead of running off-screen. */
+.interface .sidebar { min-width: 210px; flex: none; }
+.interface .sidebar a .name { white-space: nowrap; }
+.interface .mainbar .settingitem .description { white-space: normal; }
+.interface .mainbar .settingitem { width: min(70%, 860px); }
+@media (max-width: 900px) {
+  .interface .sidebar a { font-size: 17px; }
+  .interface .sidebar { min-width: 180px; }
+  .interface .mainbar .settingitem, .interface .mainbar .gapline { width: 92%; }
+  .interface .mainbar .settingitem .name { font-size: 21px; }
+  .interface .mainbar .settingitem .description { font-size: 15px; }
+}
+
+/* Afterparty start time: "01:00" needs more room than the number inputs */
+.interface .mainbar .settingitem .manualinp input[type="time"] { width: 96px; }
+
+/* ===== Preferences polish (every preset) =====
+   Fixes from the UI audit: the sidebar clipped Preferences and Close at the 720x480 minimum (12 centred links in a
+   480px column, no scrolling); dividers were the loudest thing on the page; an "on" toggle had no fill; buttons
+   changed radius on hover; type was oversized. Colours are the preset's tokens. */
+.interface .sidebar { justify-content: safe center; overflow-y: auto; padding: 8px 0; gap: 2px; scrollbar-width: none; }
+.interface .sidebar::-webkit-scrollbar { display: none; }
+.interface .sidebar a { flex: none; width: calc(100% - 16px); margin: 0 8px; height: 36px; border-radius: 10px; font-size: 16px; text-indent: 8px; }
+.interface .sidebar a .name { line-height: 36px; }
+.interface .sidebar a:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: -2px; }
+.interface .mainbar { flex: 1; min-width: 0; width: auto; overflow-y: auto; }
+.interface .mainbar h4 { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; color: var(--cx-text); margin: 28px 0 18px; }
+.interface .mainbar p { font-size: 17px; color: var(--cx-muted); }
+.interface .mainbar .gapline { height: 1px; background-color: var(--cx-line); }
+.interface .mainbar .settingitem { border: 0; border-radius: 12px; padding: 14px 10px; color: var(--cx-text); }
+.interface .mainbar .settingitem:hover { border: 0; background: var(--cx-hover); }
+.interface .mainbar .settingitem > div:first-child { flex: 1; width: auto; min-width: 0; }
+.interface .mainbar .settingitem > div.toggle, .interface .mainbar .settingitem > div.manualinp { width: auto; flex: none; max-width: 50%; }
+.interface .mainbar .settingitem .name { font-size: 18px; font-weight: 700; color: var(--cx-text); margin-bottom: 3px; }
+.interface .mainbar .settingitem .description { font-size: 14.5px; font-weight: 400; line-height: 1.45; color: var(--cx-muted); }
+@media (max-width: 900px) {
+  .interface .sidebar a { font-size: 15px; }
+  .interface .mainbar .settingitem .name { font-size: 17px; }
+  .interface .mainbar .settingitem .description { font-size: 14px; }
+}
+/* toggle: a filled track when on */
+.interface .mainbar .settingitem .toggle .switch { font-size: 14px; }
+.interface .mainbar .settingitem .toggle .slider { border: 0; background: color-mix(in srgb, var(--cx-text) 32%, transparent); transition: background-color .2s ease; }
+.interface .mainbar .settingitem .toggle .slider:before { background-color: #fff; height: 1.6em; width: 1.6em; left: 0.2em; bottom: 0.2em; transform: none; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform .2s ease; }
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider { border: 0; box-shadow: none; background: var(--cx-accent); }
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider:before { background-color: #fff; transform: translateX(1.5em); }
+.interface .mainbar .settingitem .toggle .switch input:focus-visible + .slider { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+/* buttons, selects and fields: one radius, a hairline, no shape change on hover */
+.interface .mainbar button, .interface .mainbar .btnsbar button, .interface .mainbar .bigsettingitem #downloadbtn,
+.interface .mainbar .settingitem .manualinp select {
+  background: var(--cx-well); color: var(--cx-text); border: 1px solid var(--cx-line); border-radius: 12px;
+  font-size: 15px; font-weight: 650; padding: 10px 16px; height: auto; transition: background-color .15s ease, border-color .15s ease;
+}
+.interface .mainbar .bigsettingitem #downloadbtn { width: 120px; height: 42px; padding: 0; line-height: 1; }
+.interface .mainbar .settingitem .manualinp select { width: 220px; height: 40px; padding: 0 12px; }
+.interface .mainbar button:hover, .interface .mainbar .btnsbar button:hover, .interface .mainbar .bigsettingitem #downloadbtn:hover,
+.interface .mainbar .settingitem .manualinp select:hover { border: 1px solid var(--cx-accent); border-radius: 12px; background: var(--cx-hover); }
+.interface .mainbar button:focus-visible, .interface .mainbar select:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.interface .mainbar .settingitem .manualinp input[type="number"], .interface .mainbar .settingitem .manualinp input[type="time"] {
+  border: 1px solid var(--cx-line); border-radius: 10px; background: var(--cx-well); color: var(--cx-text); font-size: 15px;
+}
+.interface .mainbar .settingitem .manualinp input[type="number"]:focus, .interface .mainbar .settingitem .manualinp input[type="time"]:focus {
+  border: 1px solid var(--cx-accent); color: var(--cx-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-accent) 28%, transparent);
+}
+.interface .mainbar .settingitem .manualinp input[type="url"], .interface .mainbar .settingitem .manualinp input[type="text"],
+.interface .mainbar .bigsettingitem #downloadurl {
+  font-size: 16px; font-weight: 500; color: var(--cx-text); border: 0; border-bottom: 1px solid var(--cx-line);
+}
+.interface .mainbar .settingitem .manualinp input[type="url"]:focus, .interface .mainbar .settingitem .manualinp input[type="text"]:focus,
+.interface .mainbar .bigsettingitem #downloadurl:focus { border-bottom: 1px solid var(--cx-accent); color: var(--cx-text); }
+.interface .mainbar input::placeholder, .interface .mainbar textarea::placeholder { color: var(--cx-muted); opacity: 1; }
+.interface .mainbar .settingitem.cleanermute textarea { border: 1px solid var(--cx-line); border-radius: 12px; background: var(--cx-well); }
+/* theme cards: equal padding, the selected card keeps its footprint, readable author line */
+.interface .mainbar .selectthemes { width: min(70%, 860px); gap: 12px; }
+@media (max-width: 900px) { .interface .mainbar .selectthemes, .accentpicker { width: 92%; } }
+.interface .mainbar .selectthemes .themeitem .themeinfo a { display: block; line-height: 1; text-decoration: none; }
+.interface .mainbar .selectthemes .themeitem { width: calc(25% - 9px); min-width: 150px; padding: 8px; border: 1px solid transparent; border-radius: 14px; }
+.interface .mainbar .selectthemes .themeitem:hover { background: var(--cx-hover); border: 1px solid var(--cx-line); }
+.interface .mainbar .selectthemes .themeitem.active { background: color-mix(in srgb, var(--cx-accent) 16%, transparent); border: 1px solid var(--cx-accent); }
+.interface .mainbar .selectthemes .themeitem h4 { font-size: 15px; font-weight: 700; margin: 0; color: var(--cx-text); }
+.interface .mainbar .selectthemes .themeitem h5, .interface .mainbar .selectthemes .themeitem.active h5 { font-size: 12.5px; font-weight: 500; color: var(--cx-muted); }
+.interface .mainbar .selectthemes .themeitem .themeinfo { margin: 8px 0 2px; gap: 1px; }
+.themeswatch { height: 70px; border-radius: 9px; }
+.themeswatch i { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5), 0 1px 4px rgba(0, 0, 0, 0.4); width: 14px; height: 14px; }
+.themeswatch u { position: absolute; left: 10px; right: 34px; bottom: 12px; height: 3px; border-radius: 3px; text-decoration: none; opacity: 0.9; }
+.themeswatch b { position: absolute; left: 8px; top: 8px; right: 8px; height: 16px; border-radius: 6px; }
+.accentpicker { width: min(70%, 860px); color: var(--cx-muted); flex-wrap: wrap; }
+.accentpicker .accentnote { font-size: 13.5px; }
+.interface .mainbar button.accentdot { min-width: 26px; flex: none; }
+.interface .mainbar button.accentdot:hover { border: 2px solid var(--cx-muted); border-radius: 50%; }
+.interface .mainbar button.accentdot:disabled { opacity: 0.35; cursor: default; }
+.statcard b, table.shortcuts td { color: var(--cx-text); }
+.interface .mainbar .selectthemes { align-items: stretch; }
+.interface .mainbar .selectthemes .themeitem { justify-content: flex-start; }
+.interface .mainbar .selectthemes .themeitem h5 { line-height: 1.3; }
