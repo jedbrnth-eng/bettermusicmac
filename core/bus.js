@@ -8,6 +8,8 @@
 // run anything. Pure; shared by the shell (via the require shim) and the tests.
 
 const CLOCK = /^\d{1,2}(:\d{2}){1,2}$/;
+// SoundCloud's right-hand clock shows the time LEFT ("-3:21") once the listener clicks it, and keeps that choice.
+const LEFT = /^[-\u2212](\d{1,2}(?::\d{2}){1,2})$/;
 const SNDCDN = /^https:\/\/([a-z0-9-]+\.)+sndcdn\.com\/[^\s"'<>\\]{0,500}$/i;
 const SC_PATH = /^[\w.~%\-\/]{0,300}$/;
 
@@ -54,7 +56,13 @@ function parseBusMessage(type, value) {
     case "Playing": return { kind: "data", field: "songstate", value: "playing" };
     case "Paused": return { kind: "data", field: "songstate", value: "paused" };
     case "CurrentDur": return CLOCK.test(String(value)) ? { kind: "data", field: "songcurrentdur", value: String(value) } : null;
-    case "EndDur": return CLOCK.test(String(value)) ? { kind: "data", field: "songduration", value: String(value) } : null;
+    case "EndDur": {
+      // the length ("3:21"), or the time left ("-3:21"): the shell works the length out from it (core/time.js trackLength)
+      const v = String(value);
+      if (CLOCK.test(v)) return { kind: "data", field: "songduration", value: v };
+      const left = LEFT.exec(v);
+      return left ? { kind: "data", field: "songremaining", value: left[1] } : null;
+    }
     case "CurSongTitle": return { kind: "data", field: "songtitle", value: text(value) };
     case "CurSongArtist": return { kind: "data", field: "songartist", value: text(value) };
     case "CurSongLiked": return { kind: "data", field: "songliked", value: String(value) === "true" };

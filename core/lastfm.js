@@ -32,7 +32,15 @@ function validateTrackPayload(p) {
  */
 function createTracker() {
   let tracked = null;
-  const played = (t, now) => now - t.startTime > Math.min(t.durationSec * 1000 * 0.5, 4 * 60 * 1000);
+  // Last.fm's rule: a track longer than 30 s, heard for half its length or 4 minutes, whichever comes first. A length
+  // that could not be read (0) counts after 4 minutes: it used to make the threshold 0 ms, so every skip scrobbled.
+  const FOUR_MIN = 4 * 60 * 1000;
+  const played = (t, now) => {
+    const d = Number(t.durationSec) > 0 ? Number(t.durationSec) : 0;
+    if (!d) return now - t.startTime >= FOUR_MIN;
+    if (d <= 30) return false;
+    return now - t.startTime > Math.min(d * 1000 * 0.5, FOUR_MIN);
+  };
   return {
     tick(info, now) {
       const actions = [];
@@ -45,7 +53,10 @@ function createTracker() {
         }
         tracked = { title: info.title, artist: info.artist, durationSec: info.durationSec, startTime: now, playing: true, scrobbled: false };
         actions.push({ type: "nowPlaying", track: { ...tracked } });
-      } else if (tracked && !isNew && tracked.playing !== info.playing) {
+      } else if (tracked && !isNew && Number(info.durationSec) > 0 && tracked.durationSec !== info.durationSec) {
+        tracked.durationSec = info.durationSec; // the length is often read a tick after the title (or was the old track's)
+      }
+      if (tracked && !isNew && tracked.playing !== info.playing) {
         tracked.playing = info.playing;
         if (!info.playing && !tracked.scrobbled && played(tracked, now)) {
           tracked.scrobbled = true;
