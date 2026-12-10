@@ -48,7 +48,7 @@ function makeEnv({ settings = {}, replies = [], stored = {} } = {}) {
   const els = Object.fromEntries(IDS.map((id) => [id, fakeEl("div", id)]));
   els.lyricshowcase.classList.add("fadelyricshowcase");
   els.lyricsearch.hidden = true;
-  const calls = [], execs = [], reports = [], copied = [], saved = [], timers = [];
+  const calls = [], extras = [], execs = [], reports = [], copied = [], saved = [], timers = [];
   const store = Object.assign({}, stored);
   let now = 1000000, tid = 0, pending = [];
   const ctx = {
@@ -57,8 +57,9 @@ function makeEnv({ settings = {}, replies = [], stored = {} } = {}) {
     changeSettings: (k, v) => { ctx.settings[k] = v; saved.push([k, v]); },
     cursonginfo: { songtitle: "", songartist: "", songurl: "", songcurrentdur: "0:00", songstate: "playing" },
     tunelyApi: {
-      lyrics: (artist, title) => {
+      lyrics: (artist, title, more) => {
         calls.push({ artist, title });
+        extras.push(more);
         const r = replies.length ? replies.shift() : { status: "notfound" };
         if (r === "hang") return new Promise((res) => pending.push(res));
         return r instanceof Error ? Promise.reject(r) : Promise.resolve(r);
@@ -86,7 +87,7 @@ function makeEnv({ settings = {}, replies = [], stored = {} } = {}) {
     await flush();
   };
   const tick = () => timers.filter((t) => !t.dead).forEach((t) => t.fn());
-  return { ctx, els, calls, execs, reports, copied, saved, store, timers, L: ctx.tunelyLyrics, flush, play, tick,
+  return { ctx, els, calls, extras, execs, reports, copied, saved, store, timers, L: ctx.tunelyLyrics, flush, play, tick,
     at: (clock) => { ctx.cursonginfo.songcurrentdur = clock; tick(); },
     advance: (ms) => { now += ms; },
     resolvePending: (r) => { const p = pending; pending = []; p.forEach((f) => f(r)); },
@@ -547,4 +548,87 @@ test("privacy: a pending lookup that was replaced without a new request (cached 
     await env.flush();
     assert.equal(w.net.length, 2, replaceWith + ": no fallback search for the replaced track: " + w.net.join(" | "));
   }
+});
+
+
+// ---- ideas ported from BetterSoundCloud 0.9 (MIT, upstream commit cc4f029) ----
+
+test("lookup: the track's length and up to 3 more candidate names go with the request; a typed search is loose", async () => {
+  const env = makeEnv({ replies: [OK, OK] });
+  env.ctx.cursonginfo.songduration = "3:20";
+  await env.play("[Premiere] Four Tet \u2013 Baby feat. Ellie Goulding", "XLR8R");
+  env.L.open();
+  await env.flush();
+  assert.deepEqual(env.calls, [{ artist: "Four Tet", title: "Baby" }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.extras[0])), { duration: 200, loose: false, alts: [
+    { artist: "Four Tet", title: "Baby feat. Ellie Goulding" }, { artist: "XLR8R", title: "Four Tet - Baby" }, { artist: "XLR8R", title: "Four Tet - Baby feat. Ellie Goulding" }] });
+  env.L.search("Four Tet", "Baby (feat. Ellie Goulding)");
+  await env.flush();
+  assert.deepEqual(JSON.parse(JSON.stringify(env.extras[1])), { duration: 200, loose: true, alts: [{ artist: "Four Tet", title: "Baby" }] });
+  const unknown = makeEnv({ replies: [OK] });
+  unknown.ctx.cursonginfo.songduration = "";
+  await unknown.play("Bicep - Glue", "Bicep");
+  unknown.L.open();
+  await unknown.flush();
+  assert.equal(unknown.extras[0].duration, 0, "length unknown: none is sent");
+});
+
+test("the state line credits the LRCLIB record, and says when the timing was for another length of the track", async () => {
+  const env = makeEnv({ replies: [Object.assign({}, OK, { match: { artist: "Bicep", track: "Glue" } }), { status: "ok", synced: "", plain: "one\ntwo", otherEdit: true, match: { artist: "Bicep", track: "Glue (Extended)" } }] });
+  await env.play("Bicep - Glue", "Bicep");
+  env.L.open();
+  await env.flush();
+  assert.match(env.els.lyricstate.textContent, /^Synced \u00b7 LRCLIB: \u201cGlue\u201d by Bicep$/);
+  await env.play("Bicep - Glue (Extended Mix)", "Bicep");
+  assert.match(env.els.lyricstate.textContent, /Plain text \(the timed lyrics are for a different length of this track\)/);
+  assert.match(env.els.lyricstate.textContent, /Glue \(Extended\)/);
+});
+
+test("an empty timed line is drawn as an instrumental break, not a blank row", async () => {
+  const env = makeEnv({ replies: [{ status: "ok", synced: "[00:05.00] one\n[00:08.00]\n[00:12.00] two", plain: "", instrumental: false }] });
+  await env.play("Bicep - Glue", "Bicep");
+  env.L.open();
+  await env.flush();
+  const gap = env.lines()[1];
+  assert.ok(gap.classList.contains("lyricgap"));
+  assert.equal(gap.textContent, "\u266a");
+  assert.equal(gap.getAttribute("aria-label"), "Instrumental break");
+});
+
+test("line clock: when the next line starts before the next 250 ms check, one timer lights it on time", async () => {
+  const env = makeEnv({ replies: [OK] });
+  const once = [];
+  env.ctx.setTimeout = (fn, ms) => { once.push({ fn, ms, dead: false }); return once.length; };
+  env.ctx.clearTimeout = (id) => { if (once[id - 1]) once[id - 1].dead = true; };
+  const live = () => once.filter((x) => !x.dead);
+  const fire = (x) => { x.dead = true; env.advance(x.ms); x.fn(); };
+  await env.play("Bicep - Glue", "Bicep");
+  env.ctx.playerPlus = { last: { hasMedia: true, t: 4.85, paused: false, rate: 1 } };
+  env.ctx.cursonginfo.songcurrentdur = "0:04";
+  env.L.open();
+  await env.flush();
+  env.tick();
+  assert.equal(env.L.state().line, -1, "not yet");
+  assert.equal(live().length, 1, "one timer for the next line, not one per check");
+  assert.ok(live()[0].ms >= 150 && live()[0].ms <= 170, "aimed at the line's start: " + live()[0].ms);
+  fire(live()[0]);
+  assert.equal(env.L.state().line, 0, "lit when it starts, not up to 250 ms later");
+  env.tick();
+  assert.equal(live().length, 0, "far from the next line: the 250 ms check is enough");
+  env.ctx.playerPlus = { last: { hasMedia: true, t: 9.9, paused: false, rate: 1 } };
+  env.ctx.cursonginfo.songcurrentdur = "0:09";
+  env.tick();
+  assert.equal(live().length, 1);
+  env.L.close();
+  assert.equal(live().length, 0, "closing the view leaves no timer behind");
+  const paused = makeEnv({ replies: [OK] });
+  const p2 = [];
+  paused.ctx.setTimeout = (fn, ms) => { p2.push(ms); return p2.length; };
+  await paused.play("Bicep - Glue", "Bicep");
+  paused.ctx.playerPlus = { last: { hasMedia: true, t: 4.9, paused: true, rate: 1 } };
+  paused.ctx.cursonginfo.songcurrentdur = "0:04";
+  paused.L.open();
+  await paused.flush();
+  paused.tick();
+  assert.equal(p2.length, 0, "paused: the clock is not running, no timer");
 });

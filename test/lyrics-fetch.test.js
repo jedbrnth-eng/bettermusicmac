@@ -1,6 +1,7 @@
 "use strict";
 // src/main/lyrics.js: the only place lyrics requests are made. https://lrclib.net only, capped + encoded parameters,
-// at most two requests per lookup (exact match, then one search), and honest result states.
+// at most two requests per lookup for one name (exact match, then one search; more names: test/lyrics-match-fetch.test.js),
+// and honest result states.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { fetchLyrics, MAX_FIELD } = require("../src/main/lyrics");
@@ -47,7 +48,7 @@ test("no exact match: one search, best hit wins (synced before plain); still not
     { trackName: "t", artistName: "a", plainLyrics: "p", syncedLyrics: "[00:02.00] s" },
   ];
   const r = recorder([res({ statusCode: 404 }, { status: 404 }), res(hits)]);
-  assert.deepEqual(await fetchLyrics("a", "t", r.impl), { status: "ok", synced: "[00:02.00] s", plain: "p", instrumental: false });
+  assert.deepEqual(await fetchLyrics("a", "t", r.impl), { status: "ok", synced: "[00:02.00] s", plain: "p", instrumental: false, match: { artist: "a", track: "t" } });
   assert.equal(r.calls[1].u, "https://lrclib.net/api/search?artist_name=a&track_name=t");
   const none = recorder([res({ statusCode: 404 }, { status: 404 }), res([])]);
   assert.deepEqual(await fetchLyrics("a", "t", none.impl), { status: "notfound" });

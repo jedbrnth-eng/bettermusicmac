@@ -197,3 +197,81 @@ test("pageLoadable: the file is a classic script for the sandboxed shell (shim) 
   assert.doesNotMatch(src, /\brequire\((?!"\.\/lrc"\))/, "only ./lrc, which the shim also provides");
   assert.doesNotMatch(src, /innerHTML|fetch\(|XMLHttpRequest|localStorage/, "pure: no DOM, no network, no storage");
 });
+
+
+// ---- ported from BetterSoundCloud 0.9 (src/shared/lyrics.ts lyricsQueries / bestMatch, MIT, upstream commit cc4f029) ----
+
+test("lyricsQueries: up to 4 candidates, most likely first, feat-kept variants and uploader + whole title, no duplicates", () => {
+  assert.deepEqual(L.lyricsQueries("[Premiere] Four Tet \u2013 Baby feat. Ellie Goulding", "XLR8R"), [
+    { artist: "Four Tet", title: "Baby" },
+    { artist: "Four Tet", title: "Baby feat. Ellie Goulding" },
+    { artist: "XLR8R", title: "Four Tet - Baby" },
+    { artist: "XLR8R", title: "Four Tet - Baby feat. Ellie Goulding" },
+  ]);
+  assert.deepEqual(L.lyricsQueries("Wide Awake", "Katy Perry"), [{ artist: "Katy Perry", title: "Wide Awake" }], "nothing else to try");
+  assert.deepEqual(L.lyricsQueries("Song - Acoustic", "Band"), [{ artist: "Song", title: "Acoustic" }, { artist: "Band", title: "Song - Acoustic" }],
+    "a dash that is part of the name: the uploader + the whole title is tried too");
+  assert.deepEqual(L.lyricsQueries("A$AP Rocky featuring Skepta - Praise The Lord (Da Shine)", "asvpxrocky").slice(0, 2), [
+    { artist: "A$AP Rocky", title: "Praise The Lord (Da Shine)" },
+    { artist: "A$AP Rocky featuring Skepta", title: "Praise The Lord (Da Shine)" },
+  ]);
+  assert.deepEqual(L.lyricsQueries("Skrillex - Rumble (prod. by Skrillex)", "Skrillex")[0], { artist: "Skrillex", title: "Rumble" }, "prod. is never kept");
+  assert.equal(L.lyricsQueries("Skrillex - Rumble (prod. by Skrillex)", "Skrillex").some((q) => /prod/i.test(q.title)), false);
+  assert.deepEqual(L.lyricsQueries("[Free Download]", "someone"), [], "no title: no query");
+  assert.deepEqual(L.lyricsQueries(null, undefined), []);
+  const big = L.lyricsQueries("a".repeat(5000) + " - " + "b feat. c".repeat(900), "d".repeat(5000));
+  assert.ok(big.length <= 4 && big.every((q) => q.artist.length <= L.MAX_FIELD && q.title.length <= L.MAX_FIELD));
+  for (const [raw, up] of [["Fred again.. - Delilah (pull me out of this) [Free Download]", "fredagain"], ["Opus (Four Tet Remix) [Premiere]", "Eric Prydz Official"]]) {
+    assert.deepEqual(L.lyricsQueries(raw, up)[0], L.cleanQuery(raw, up), "the first candidate is the cleaned query the view shows");
+  }
+});
+
+test("manualQueries: what the listener typed, then without its feat. part", () => {
+  assert.deepEqual(L.manualQueries("Four Tet", "Baby (feat. Ellie Goulding)"), [{ artist: "Four Tet", title: "Baby (feat. Ellie Goulding)" }, { artist: "Four Tet", title: "Baby" }]);
+  assert.deepEqual(L.manualQueries("Drake ft. Future", "Jumpman"), [{ artist: "Drake ft. Future", title: "Jumpman" }, { artist: "Drake", title: "Jumpman" }]);
+  assert.deepEqual(L.manualQueries("Bicep", "Glue"), [{ artist: "Bicep", title: "Glue" }]);
+  assert.deepEqual(L.manualQueries("x", ""), []);
+});
+
+const rec = (o) => L.readLrclibRecord(Object.assign({ id: 1, trackName: "T", artistName: "A", duration: 200, instrumental: false, plainLyrics: "", syncedLyrics: "" }, o));
+test("readLrclibRecord: field by field, anything else is null", () => {
+  assert.deepEqual(rec({ syncedLyrics: "[00:01.00] x", trackName: "T\u0000\u202e x" }), { id: 1, trackName: "T x", artistName: "A", duration: 200, instrumental: false, plainLyrics: "", syncedLyrics: "[00:01.00] x" });
+  for (const junk of [null, 5, "x", [], { id: "1" }, { id: -1 }, { id: 1.5 }]) assert.equal(L.readLrclibRecord(junk), null, JSON.stringify(junk));
+  const odd = L.readLrclibRecord({ id: 2, duration: "200", plainLyrics: 7, syncedLyrics: { a: 1 }, instrumental: "true", trackName: "x".repeat(900) });
+  assert.deepEqual([odd.duration, odd.plainLyrics, odd.syncedLyrics, odd.instrumental, odd.trackName.length], [0, "", "", false, 200]);
+});
+
+test("bestMatch: timed lyrics only within 5 s of the track, untimed within 30 s, else nothing; no length = first timed", () => {
+  const a = rec({ id: 1, duration: 260, syncedLyrics: "[00:01.00] far" });
+  const b = rec({ id: 2, duration: 214, plainLyrics: "close plain" });
+  const c = rec({ id: 3, duration: 203, syncedLyrics: "[00:01.00] near", plainLyrics: "near" });
+  assert.deepEqual(L.bestMatch([a, b, c], 200), { record: c, synced: true }, "the timed record that fits wins, wherever it is in the list");
+  assert.deepEqual(L.bestMatch([a, b], 200), { record: b, synced: false }, "another edit's timing is not used; close plain text is");
+  const d = rec({ id: 4, duration: 212, syncedLyrics: "[00:01.00] other edit" });
+  assert.deepEqual(L.bestMatch([d], 200), { record: d, synced: false }, "timed lyrics 12 s off: shown as plain, not mistimed");
+  assert.equal(L.bestMatch([a], 200), null, "60 s off: not this recording");
+  assert.deepEqual(L.bestMatch([b, a], 0), { record: a, synced: true }, "no length to go on: the first timed one");
+  assert.deepEqual(L.bestMatch([b], 0), { record: b, synced: false });
+  assert.equal(L.bestMatch([rec({})], 200), null, "no lyrics in it");
+  const inst = rec({ id: 9, duration: 201, instrumental: true });
+  assert.deepEqual(L.bestMatch([inst], 200), { record: inst, synced: false });
+  assert.equal(L.bestMatch([rec({ duration: 0, syncedLyrics: "[00:01.00] x" })], 200), null, "a record without a length cannot be checked against one");
+  assert.deepEqual(L.bestMatch([a], 200, { loose: true }), { record: a, synced: false }, "a search the listener typed: the closest text, untimed");
+});
+
+test("viewOf: timing for another edit shows as plain and says why; the matched record is credited", () => {
+  const v = L.viewOf({ status: "ok", synced: "", plain: "one\ntwo", otherEdit: true, match: { artist: "Bicep", track: "Glue" } }, "synced");
+  assert.equal(v.state, "plain");
+  assert.equal(v.fellBack, true);
+  assert.equal(v.why, "length");
+  assert.deepEqual(v.match, { artist: "Bicep", track: "Glue" });
+  assert.equal(L.viewOf({ status: "ok", synced: "[00:01.00] a", plain: "" }, "synced").match, null);
+  assert.equal(L.creditLabel({ artist: "Bicep", track: "Glue" }), "LRCLIB: \u201cGlue\u201d by Bicep");
+  assert.equal(L.creditLabel(null), "");
+  const c = L.reviveCache(null);
+  const r = { status: "ok", synced: "", plain: "x", instrumental: false, otherEdit: true, match: { artist: "A", track: "T" } };
+  L.cachePut(c, "a|t", r, 1);
+  assert.deepEqual(L.cacheGet(c, "a|t", 2), r, "the cache keeps the credit and the reason");
+  L.cachePut(c, "b|t", { status: "ok", synced: "", plain: "x", match: { artist: 5, track: "<b>" + "t".repeat(900) } }, 1);
+  assert.deepEqual(L.cacheGet(c, "b|t", 2).match, { artist: "", track: ("<b>" + "t".repeat(900)).slice(0, 200) });
+});
