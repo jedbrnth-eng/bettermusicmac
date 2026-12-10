@@ -4,6 +4,13 @@ Everything BetterMusicMac changed since it was forked from
 [BetterSoundCloud](https://github.com/AlirezaKJ/BetterSoundCloud) 0.7.1 (fork point `62d55e9`, 7 Oct 2026).
 Written from the development history before the first public release.
 
+## 0.9.1 (10 Dec 2026)
+
+- New app icon: five glass waveform bars in the Sea Glass colour of the default theme, on Apple's macOS icon grid.
+  The menu-bar icon uses the same five bars. The old icon still had the violet that the themes dropped in 0.9.0.
+- The icon set is now built from one source image, `docs/brand/icon-artwork.png`, by `npm run icons`.
+- Docs: the README is shorter; the full feature reference moved to `docs/GUIDE.md`.
+
 ## 0.9.0 (10 Dec 2026): first public release
 
 The first public build, under a new name: **BetterMusicMac** (it was called Tunely while it was private). Existing
