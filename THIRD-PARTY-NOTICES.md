@@ -22,6 +22,9 @@ People with commits in BetterSoundCloud up to the fork point (names as they appe
 Ported later from BetterSoundCloud 0.9.x (MIT, same notice), with credit in each file:
 - The sign-out loop fix (`core/sign-out-loop.js`, `src/main/sign-out-loop.js`): from its `src/shared/sign-out-loop.ts`
   and `src/main/sign-out-loop.ts`, commits `3f3d6f2` and `e01d65a` (PR #129 by Jeter361, follow-up by AlirezaKJ).
+- The song showcase controls (`core/showcase-controls.js`, `app/lib/js/showcase-controls.js`): the idea and key map of
+  its `src/renderer/showcase/Showcase.svelte`, commit `0d0bc32` (PR #131 by Jeter361); the code is new. Their icons
+  are Google's Material Icons paths (Apache-2.0, listed below).
 
 ## Themes
 

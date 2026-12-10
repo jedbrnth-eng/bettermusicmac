@@ -227,18 +227,16 @@ function scdownloaderbtnreq() {
 function revealDownload() { tunelyApi.revealDownload(); }
 
 // Handle Custom Media keys functionality
-tunelyApi.on("appReqMediaPlayPause", function (message) {
-  guestExec("media key play", `document.querySelector(".playControls__elements .playControls__play").click()`); // not ready yet: guestExec logs it once
-  console.log("MediaPlayPause is pressed");
-});
-tunelyApi.on("appReqMediaNextTrack", function (message) {
-  guestExec("media key next", `document.querySelector(".playControls__elements .playControls__next").click()`); // not ready yet: guestExec logs it once
-  console.log("MediaNextTrack is pressed");
-});
-tunelyApi.on("appReqMediaPreviousTrack", function (message) {
-  guestExec("media key prev", `document.querySelector(".playControls__elements .playControls__prev").click()`); // not ready yet: guestExec logs it once
-  console.log("MediaPreviousTrack is pressed");
-});
+// One path for play/pause and skip: the media keys, tray, Playback menu and the song showcase's controls
+// (app/lib/js/showcase-controls.js) all end here. Not ready yet: guestExec logs it once.
+const MEDIA_BUTTONS = { play: "playControls__play", next: "playControls__next", prev: "playControls__prev" };
+function tunelyMediaCommand(op) {
+  if (!Object.prototype.hasOwnProperty.call(MEDIA_BUTTONS, op)) return Promise.resolve(undefined);
+  return guestExec("media key " + op, `document.querySelector(".playControls__elements .${MEDIA_BUTTONS[op]}").click()`);
+}
+tunelyApi.on("appReqMediaPlayPause", () => tunelyMediaCommand("play"));
+tunelyApi.on("appReqMediaNextTrack", () => tunelyMediaCommand("next"));
+tunelyApi.on("appReqMediaPreviousTrack", () => tunelyMediaCommand("prev"));
 
 // Handle Custom Keyboard keys functionality
 tunelyApi.on("appReqCtrlR", function (message) {

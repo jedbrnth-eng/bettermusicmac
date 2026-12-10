@@ -92,6 +92,7 @@ Media keys work while the app is in the background. In-app shortcuts are also li
 | Download what's playing · Downloads panel · Download this page | `Cmd+Shift+D` · `Cmd+Alt+D` · `Cmd+Alt+↓` |
 | Command palette | `Cmd+K` |
 | Song showcase · Lyrics | `Cmd+Shift+S` · `Cmd+Shift+L` |
+| Song showcase, while open: play / pause · previous / next · volume down / up · mute | `Space` · `←` / `→` · `-` / `+` · `M` |
 | Go to a SoundCloud URL | `Cmd+L` |
 | Back · Forward · Reload | `Cmd+[` · `Cmd+]` · `Cmd+R` |
 | Theme 1–9 · Next theme | `Cmd+Alt+1..9` · `Cmd+Alt+T` |

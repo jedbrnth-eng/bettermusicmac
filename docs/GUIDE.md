@@ -84,6 +84,7 @@ and your top artists and tracks. **Stored only on this computer**; nothing is se
 | Download what's playing · Downloads panel · Download this page | `Cmd+Shift+D` · `Cmd+Alt+D` · `Cmd+Alt+↓` |
 | Command palette | `Cmd+K` |
 | Song showcase · Lyrics | `Cmd+Shift+S` · `Cmd+Shift+L` |
+| Song showcase, while open: play / pause · previous / next · volume down / up · mute | `Space` · `←` / `→` · `-` / `+` · `M` |
 | Go to a SoundCloud URL | `Cmd+L` |
 | Back · Forward · Reload | `Cmd+[` · `Cmd+]` · `Cmd+R` |
 | Theme 1–9 · Next theme | `Cmd+Alt+1..9` · `Cmd+Alt+T` |
@@ -179,6 +180,12 @@ With **Rave mode** open, the lyrics do not cover the visuals: the line being sun
 the screen with the next line under it, and the words light up as they come (word timing is estimated from the line
 times). The text size setting still applies. Close Rave mode to get the full view with its toolbar back. Plain-text
 lyrics have no timing, so they are only shown in the full view.
+
+**Song showcase controls.** Move the pointer over the song showcase and a bar appears at the bottom: previous, play or
+pause, next, volume down, mute and volume up. It fades again once the pointer rests. The keys work while the showcase
+is open: `Space` plays or pauses, `←` / `→` skip, `-` / `+` change the volume and `M` mutes. The volume is
+SoundCloud's own (the same as its volume slider), and the level shows for a moment. Keys typed into a text field are
+left alone. With *Reduce motion* on, the bar appears and goes without fading.
 
 ## Downloader
 

@@ -11,6 +11,11 @@ Written from the development history before the first public release.
   sign-outs within 30 seconds), leaves the page, removes only SoundCloud's three sign-in cookies, and opens SoundCloud
   signed out, ready to sign in again. One sign-out of your own is left alone. Ported from BetterSoundCloud 0.9.x
   (PR #129 by Jeter361).
+- Song showcase controls: move the pointer over the song showcase (`Cmd+Shift+S`) and a bar shows previous, play or
+  pause, next, volume down, mute and volume up; it fades once the pointer rests. While the showcase is open, `Space`,
+  `←` / `→`, `-` / `+` and `M` do the same. Play and skip take the same path as the media keys and the tray; the
+  volume is SoundCloud's own, and its level shows for a moment. Text fields keep their keys, and Cmd shortcuts pass
+  through. With Reduce Motion on, nothing fades. Idea from BetterSoundCloud 0.9.x (PR #131 by Jeter361).
 
 ## 0.9.1 (10 Dec 2026)
 
