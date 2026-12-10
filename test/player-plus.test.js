@@ -301,6 +301,20 @@ function fakePage() {
   return { win, document, audio, handlers, mediaSession, timers, sent, next, bar, byId, page };
 }
 
+test("plugin: SoundCloud's time-left clock (-3:21) gives the page duration as time passed + time left, never negative", () => {
+  const p = fakePage();
+  const passed = { textContent: "0:28" };
+  const durs = p.document.querySelectorAll(".playbackTimeline__duration span");
+  durs[1].textContent = "-3:21";
+  p.document.querySelectorAll = (s) => (s === ".playbackTimeline__duration span" ? durs : s === ".playbackTimeline__timePassed span" ? [{ textContent: "" }, passed] : []);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "plugins", "player-plus.js"), "utf8"), vm.createContext(p.win));
+  assert.equal(p.win.__tunelyPlayer.state().domD, 229);
+  durs[1].textContent = "3:49";
+  assert.equal(p.win.__tunelyPlayer.state().domD, 229, "the length as shown");
+  durs[1].textContent = "-x";
+  assert.equal(p.win.__tunelyPlayer.state().domD, 0, "unreadable: unknown, not negative");
+});
+
 test("plugin (real file in a vm): finds SoundCloud's detached element, reports state, executes plain commands", () => {
   const p = fakePage();
   const code = fs.readFileSync(path.join(ROOT, "plugins", "player-plus.js"), "utf8");

@@ -13,6 +13,8 @@ const playerPlus = (() => {
   let pending = "";        // track key whose resume decision is still open
   let notifiedKey = "";
   let last = null;         // last validated state
+  let lastAt = 0;          // Date.now() when `last` arrived from the page (the lyrics clock runs on from it)
+  const arrivedAt = new WeakMap();
   let loop = { a: null, b: null };
   const STATE_GAP_MS = 250;     // at most 4 pushed states a second are judged (onState)
   const NOTIFY_GAP_MS = 4000;   // at most one track-change notification per 4 s
@@ -108,6 +110,7 @@ const playerPlus = (() => {
   // speed, on a new track, and about once a second while playing. Nothing arrives while paused, so nothing runs.
   async function handle(st) {
     last = st;
+    lastAt = arrivedAt.get(st) || Date.now();
     const key = st.url;
     if (key !== lastKey) {
       // new track: open its resume decision, drop a loop that belonged to the previous one
@@ -156,6 +159,7 @@ const playerPlus = (() => {
   function onState(raw) {
     const st = tunelyPP.sanitizeState(raw);
     if (!st) return;
+    arrivedAt.set(st, Date.now()); // a held state still counts from when it came in
     const wait = STATE_GAP_MS - (Date.now() - lastTakenAt);
     if (wait <= 0 && !heldTimer) { take(st); return; }
     held = st;
@@ -168,7 +172,7 @@ const playerPlus = (() => {
   // the page reloaded / navigated: tell the fresh plugin what we want
   function onInjected() { loop = { a: null, b: null }; pushConfig(false); }
 
-  return { command, onInjected, onState, saveResume, get last() { return last; }, get resume() { return resume; } };
+  return { command, onInjected, onState, saveResume, get last() { return last; }, get lastAt() { return lastAt; }, get resume() { return resume; } };
 })();
 
 tunelyApi.on("appReqPlayer", (cmd) => { playerPlus.command(cmd); });

@@ -49,7 +49,9 @@ test("player bar without the drop feature; Lyrics button, view, preferences, min
     assert.equal(c.openCalls, 1);
     const first = new URL(res.lrclibCalls[0]);
     assert.equal(first.origin + first.pathname, "https://lrclib.net/api/get");
-    assert.deepEqual([...first.searchParams.keys()].sort(), ["artist_name", "track_name"]);
+    assert.deepEqual([...first.searchParams.keys()].filter((k) => k !== "duration").sort(), ["artist_name", "track_name"]);
+    // the track's length goes too, in whole seconds, once the player knows it (src/main/lyrics.js)
+    if (first.searchParams.has("duration")) assert.match(first.searchParams.get("duration"), /^[1-9]\d{0,5}$/);
     assert.equal(first.searchParams.get("track_name"), c.openState.query.title);
     for (const u of res.lrclibCalls) assert.ok(u.startsWith("https://lrclib.net/api/"), u);
     assert.deepEqual(c.replay, { before: 1, after: 1, state: "synced" }, "replaying the track is served from the cache");

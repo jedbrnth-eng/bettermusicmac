@@ -492,7 +492,7 @@ ipcMain.on("ravewin-cmd", (e, cmd) => { if (raveWin.isSender(e)) raveWin.command
 
 // Lyrics (LRCLIB) and the downloader run here, not in the page.
 const lyricLookups = createLookups();
-shellIpc.handle("lyrics:get", (_e, p) => lyricLookups.get(p && p.artist, p && p.title));
+shellIpc.handle("lyrics:get", (_e, p) => lyricLookups.get(p && p.artist, p && p.title, p));
 shellIpc.on("lyrics:cancel", () => lyricLookups.cancel()); // view closed / lyrics off: abort, and no follow-up search
 // One downloader instance: the IPC handlers and the dl engine (fallback + watch-folder API) share it.
 const downloader = createDownloader();

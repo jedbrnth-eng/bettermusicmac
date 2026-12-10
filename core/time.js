@@ -14,6 +14,29 @@ function toSeconds(str) {
   return parts[0] || 0;
 }
 
+/**
+ * The track's length in whole seconds, 0 when unknown. o = { end, cur, remaining, media, prev }:
+ *   end: the clock at the right of SoundCloud's seek bar; cur: the clock at the left (time passed);
+ *   remaining: true when `end` is the time left (SoundCloud shows "-3:21" once that clock is clicked; the bus strips
+ *   the sign and says so), false/absent when it is the length; media: the <audio> element's duration (Player+),
+ *   preferred over the time-left sum when the two agree within 3 s (a disagreeing one is still the previous track's);
+ *   prev: the last answer for this track, kept when the sum only wobbles by a second between the two clocks' ticks.
+ * Same class of bug as BetterSoundCloud #132 (upstream cc4f029, MIT): a time-left clock is never the length.
+ */
+function trackLength(o) {
+  if (!o || typeof o !== "object") return 0;
+  const end = typeof o.end === "string" ? o.end.replace(/^[-\u2212]/, "") : "";
+  if (!o.remaining) return toSeconds(end);
+  const left = toSeconds(end), cur = toSeconds(typeof o.cur === "string" ? o.cur : "");
+  const sum = cur + left;
+  const prev = Number(o.prev) > 0 ? Number(o.prev) : 0;
+  if (!(left > 0)) return prev && Math.abs(prev - cur) <= 1 ? prev : 0;
+  const media = Number(o.media);
+  if (Number.isFinite(media) && media > 0 && Math.abs(media - sum) <= 3) return Math.floor(media + 0.001);
+  if (prev && Math.abs(prev - sum) <= 1) return prev;
+  return sum;
+}
+
 /** seconds -> "m:ss" or "h:mm:ss". */
 function formatClock(totalSeconds) {
   const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
@@ -49,5 +72,5 @@ function progressFraction(currentStr, totalStr) {
   return Math.min(1, Math.max(0, toSeconds(currentStr) / tot));
 }
 
-module.exports = { toSeconds, formatClock, formatDuration, calcTimestamps, progressFraction };
+module.exports = { toSeconds, trackLength, formatClock, formatDuration, calcTimestamps, progressFraction };
 })();

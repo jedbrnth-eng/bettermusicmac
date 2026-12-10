@@ -71,12 +71,12 @@ test("scripts: core/lrc -> core/lyrics -> lib/js/lyrics, before the palette; onl
   assert.match(app, /tunelyLyrics\.trackChanged\(\)/);
   assert.match(app, /case "UIActivateLyricShowCase": lyricsToggle\(\); break;/, "the player-bar button toggles");
   assert.match(app, /tunelyApi\.on\("appReqLyrics", \(\) => lyricsToggle\(\)\)/, "so does the menu item / Cmd+Shift+L");
-  // the main process handler still only takes two strings
-  assert.match(read("main.js"), /shellIpc\.handle\("lyrics:get", \(_e, p\) => lyricLookups\.get\(p && p\.artist, p && p\.title\)\)/);
+  // the length, the extra candidate names and the loose flag ride along; src/main/lyrics.js checks every one again
+  assert.match(read("main.js"), /shellIpc\.handle\("lyrics:get", \(_e, p\) => lyricLookups\.get\(p && p\.artist, p && p\.title, p\)\)/);
   // and the shell can stop a lookup it no longer wants (view closed, lyrics off): no arguments cross the bridge
   assert.match(read("main.js"), /shellIpc\.on\("lyrics:cancel", \(\) => lyricLookups\.cancel\(\)\)/);
   assert.match(read("src", "shell", "preload.js"), /lyricsCancel: \(\) => ipcRenderer\.send\("lyrics:cancel"\)/);
-  assert.match(read("src", "shell", "preload.js"), /lyrics: \(artist, title\) => ipcRenderer\.invoke\("lyrics:get", \{ artist: str\(artist, 200\), title: str\(title, 200\) \}\)/);
+  assert.match(read("src", "shell", "preload.js"), /lyrics: \(artist, title, more\) => ipcRenderer\.invoke\("lyrics:get", Object\.assign\(lyricsMore\(more\), \{ artist: str\(artist, 200\), title: str\(title, 200\) \}\)\)/);
 });
 
 test("mini-player line: shell -> preload (capped) -> main (capped, plain string) -> mini window (textContent)", () => {
@@ -163,4 +163,22 @@ test("lyrics CSS uses the theme tokens only: no hard-coded colours, no legacy pa
   assert.doesNotMatch(ui, /#lyricshowcase[^{]*\{[^}]*var\(--(?:\d{2,3}|rgba\d)\)/);
   // reduced motion: no scale / smooth transitions on the lines
   assert.match(read("app", "lib", "css", "ui.css"), /prefers-reduced-motion: reduce[\s\S]{0,300}#lyricshowcase/);
+});
+
+
+test("shell preload: the lookup's length, extra names and loose flag are plain, capped data", async () => {
+  const vm = require("node:vm");
+  let api = null; const sent = [];
+  const electron = { contextBridge: { exposeInMainWorld: (_n, a) => { api = a; } }, ipcRenderer: { invoke: (ch, p) => { sent.push([ch, p]); return Promise.resolve(); }, on() {}, send() {}, removeListener() {} } };
+  vm.runInNewContext(read("src", "shell", "preload.js"), { require: (m) => { if (m === "electron") return electron; throw new Error(m); }, process: { argv: [], platform: "darwin" }, String, Number, Object, Set, Array });
+  api.lyrics("a", "t");
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0])), ["lyrics:get", { duration: 0, alts: [], loose: false, artist: "a", title: "t" }], "an older caller: nothing extra");
+  api.lyrics("a".repeat(500), "t", { duration: 200.7, loose: true, alts: [{ artist: "b", title: "u", evil: 1 }, "x", null, { artist: { toString() { return "z"; } }, title: 5 }, { artist: "c", title: "v" }, { artist: "d", title: "w" }, { artist: "e", title: "y" }], extra: "no" });
+  const p = JSON.parse(JSON.stringify(sent[1][1]));
+  assert.equal(p.artist.length, 200);
+  assert.deepEqual(Object.keys(p).sort(), ["alts", "artist", "duration", "loose", "title"]);
+  assert.equal(p.duration, 200.7);
+  assert.equal(p.loose, true);
+  assert.deepEqual(p.alts, [{ artist: "b", title: "u" }, { artist: "c", title: "v" }, { artist: "d", title: "w" }], "objects with two strings only, at most 3");
+  for (const d of [-1, NaN, "200", 1e9, Infinity]) { api.lyrics("a", "t", { duration: d }); assert.equal(sent[sent.length - 1][1].duration, 0, String(d)); }
 });

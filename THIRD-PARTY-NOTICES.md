@@ -19,6 +19,16 @@ against the installed packages. Where something could not be confirmed, this fil
 People with commits in BetterSoundCloud up to the fork point (names as they appear in its git history): AlirezaKJ
 (Alireza Karimi Jafari), ULTRAVAGUE, demenik, Hadi Chokr, zwroee, wasd, Mustafa, Mateus Rosolem, Ludo, Alex.
 
+Ideas and code ported from later BetterSoundCloud releases (same MIT notice, read at upstream commit
+`cc4f0296ca137faf4e7f0822c9f85587008c3a59`, 7 Dec 2026):
+
+| What | Upstream file | Here |
+|---|---|---|
+| LRC reading: `[offset:]`, control characters out, leading stamps only, empty stamps as instrumental breaks | `src/shared/lyrics.ts` (`parseLrc`) | `core/lrc.js` |
+| Several candidate names per lookup, LRCLIB record checking, choosing a record by the track's length (timed within 5 s, untimed within 30 s), timing for another edit shown as plain text | `src/shared/lyrics.ts` (`lyricsQueries`, `bestMatch`, `lyricsFromRecord` and the function that checks each LRCLIB record), `src/main/lyrics.ts` (`lookUpLyrics`) | `core/lyrics.js`, `src/main/lyrics.js` |
+| A timer aimed at the next lyric line's start | `src/shared/lyric-clock.ts` | `app/lib/js/lyrics.js` |
+| The track's length while SoundCloud's clock shows the time left (#132) | commit `cc4f029`, `src/shared/now-playing.ts` (`trackLength`) | `core/bus.js`, `core/time.js`, `plugins/player-plus.js` |
+
 ## Themes
 
 | Theme | Author | Source | Licence |
