@@ -5,7 +5,7 @@
 Please report security problems privately, not in a public issue:
 
 - use **Report a vulnerability** on the repository's
-  [Security tab](https://github.com/jedbrnth-eng/enhanced-soundcloud-mac/security/advisories/new)
+  [Security tab](https://github.com/jedbrnth-eng/bettermusicmac/security/advisories/new)
 
 Say what you found, how to reproduce it and which version you used. BetterMusicMac is maintained by one person in spare
 time; expect a first reply within about a week.

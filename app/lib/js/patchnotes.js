@@ -14,13 +14,13 @@ const patchnotes = [
       "- Fixed: lyrics offline/404 crash, a theme filename case, SCI probe error spam, macOS tray icon",
     ],
     date: "Oct 2026",
-    link: "https://github.com/jedbrnth-eng/enhanced-soundcloud-mac",
+    link: "https://github.com/jedbrnth-eng/bettermusicmac",
   },
   {
     title: "Full history",
     changes: ["- Every BetterMusicMac change is a merged pull request in the BetterMusicMac repository."],
     date: "Oct 2026 -",
-    link: "https://github.com/jedbrnth-eng/enhanced-soundcloud-mac/pulls?q=is%3Apr+is%3Amerged",
+    link: "https://github.com/jedbrnth-eng/bettermusicmac/pulls?q=is%3Apr+is%3Amerged",
   },
 ];
 

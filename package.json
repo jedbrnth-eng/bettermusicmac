@@ -24,13 +24,13 @@
   ],
   "author": "Jed Brown (original BetterSoundCloud by Alireza Karimi Jafari)",
   "license": "PolyForm-Noncommercial-1.0.0",
-  "homepage": "https://github.com/jedbrnth-eng/enhanced-soundcloud-mac#readme",
+  "homepage": "https://github.com/jedbrnth-eng/bettermusicmac#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jedbrnth-eng/enhanced-soundcloud-mac.git"
+    "url": "git+https://github.com/jedbrnth-eng/bettermusicmac.git"
   },
   "bugs": {
-    "url": "https://github.com/jedbrnth-eng/enhanced-soundcloud-mac/issues"
+    "url": "https://github.com/jedbrnth-eng/bettermusicmac/issues"
   },
   "private": true,
   "engines": {
