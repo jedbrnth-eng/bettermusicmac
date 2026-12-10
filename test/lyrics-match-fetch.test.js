@@ -49,6 +49,9 @@ test("an exact answer that does not fit the length is checked the same way", asy
   const r = recorder([res(record({ duration: 300, syncedLyrics: "[00:01.00] x" })), miss(), res([]), res([])]);
   const out = await fetchLyrics("Bicep", "Glue", r.impl, { duration: 200 });
   assert.deepEqual(out, { status: "notfound" });
+  // an exact answer that does not say its length: LRCLIB already matched it on the length we sent, so it is used
+  const quiet = await fetchLyrics("Bicep", "Glue", recorder([res(record({ duration: undefined, syncedLyrics: "[00:01.00] y" }))]).impl, { duration: 200 });
+  assert.equal(quiet.synced, "[00:01.00] y");
 });
 
 test("several names: /api/get for the first two, then a search per name, never more than 4 requests", async () => {

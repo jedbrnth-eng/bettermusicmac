@@ -94,7 +94,8 @@ async function fetchLyrics(artist, title, fetchImpl = (...a) => globalThis.fetch
     const exact = await ask("/api/get", q, duration, fetchImpl, cancel);
     if (STOP.has(exact.kind)) return { status: exact.kind };
     const rec = exact.kind === "json" ? readLrclibHit(exact.data) : null;
-    const best = rec ? bestMatch([rec], duration) : null;
+    // LRCLIB matched /get on the length we sent; an answer that states its own length is checked against ours too
+    const best = rec ? bestMatch([rec], rec.duration > 0 ? duration : 0) : null;
     if (best) return resultOf(best.record, best.synced);
   }
   // then one search per name while requests are left, choosing among the hits by length
