@@ -4,6 +4,14 @@ Everything BetterMusicMac changed since it was forked from
 [BetterSoundCloud](https://github.com/AlirezaKJ/BetterSoundCloud) 0.7.1 (fork point `62d55e9`, 7 Oct 2026).
 Written from the development history before the first public release.
 
+## Unreleased
+
+- Fixed: SoundCloud reloading over and over with no way to sign in. When SoundCloud stops accepting a saved sign-in
+  and its own sign-out can't remove it, the page signed itself out every few seconds. The app now notices (three
+  sign-outs within 30 seconds), leaves the page, removes only SoundCloud's three sign-in cookies, and opens SoundCloud
+  signed out, ready to sign in again. One sign-out of your own is left alone. Ported from BetterSoundCloud 0.9.x
+  (PR #129 by Jeter361).
+
 ## 0.9.1 (10 Dec 2026)
 
 - New app icon: five glass waveform bars in the Sea Glass colour of the default theme, on Apple's macOS icon grid.

@@ -19,6 +19,10 @@ against the installed packages. Where something could not be confirmed, this fil
 People with commits in BetterSoundCloud up to the fork point (names as they appear in its git history): AlirezaKJ
 (Alireza Karimi Jafari), ULTRAVAGUE, demenik, Hadi Chokr, zwroee, wasd, Mustafa, Mateus Rosolem, Ludo, Alex.
 
+Ported later from BetterSoundCloud 0.9.x (MIT, same notice), with credit in each file:
+- The sign-out loop fix (`core/sign-out-loop.js`, `src/main/sign-out-loop.js`): from its `src/shared/sign-out-loop.ts`
+  and `src/main/sign-out-loop.ts`, commits `3f3d6f2` and `e01d65a` (PR #129 by Jeter361, follow-up by AlirezaKJ).
+
 ## Themes
 
 | Theme | Author | Source | Licence |
