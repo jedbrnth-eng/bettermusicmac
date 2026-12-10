@@ -1,6 +1,6 @@
 {
   "name": "bettermusicmac",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "BetterMusicMac - a themeable desktop client for SoundCloud (fork of BetterSoundCloud)",
   "main": "main.js",
   "scripts": {

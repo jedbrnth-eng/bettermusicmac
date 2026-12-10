@@ -4,7 +4,7 @@ Everything BetterMusicMac changed since it was forked from
 [BetterSoundCloud](https://github.com/AlirezaKJ/BetterSoundCloud) 0.7.1 (fork point `62d55e9`, 7 Oct 2026).
 Written from the development history before the first public release.
 
-## Unreleased
+## 0.9.2 (10 Dec 2026)
 
 Lyrics matching and timing, using what BetterSoundCloud 0.9 does better (MIT; ported files are listed in
 THIRD-PARTY-NOTICES.md).
