@@ -16,6 +16,11 @@ Written from the development history before the first public release.
   `←` / `→`, `-` / `+` and `M` do the same. Play and skip take the same path as the media keys and the tray; the
   volume is SoundCloud's own, and its level shows for a moment. Text fields keep their keys, and Cmd shortcuts pass
   through. With Reduce Motion on, nothing fades. Idea from BetterSoundCloud 0.9.x (PR #131 by Jeter361).
+- Rave mode: liked presets. `K` likes the preset on screen (`K` again unlikes it) and shows its name for a moment;
+  liked ones carry a ♥ in the corner. Settings → **Rave plays → Liked only** keeps `]` / `[` and auto-advance to the
+  ones you liked; with nothing liked yet everything plays, and Rave mode says how to like one. Likes are kept on
+  this Mac. The 40 presets stay the ones measured for flash safety. Idea from BetterSoundCloud 0.9.x (PR #131 by
+  Jeter361).
 
 ## 0.9.1 (10 Dec 2026)
 

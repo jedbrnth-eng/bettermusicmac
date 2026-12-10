@@ -10,6 +10,16 @@ function raveLiveCheck() {
     .then((r) => { raveLiveKnown = !!(r && r.ok && r.available === true); return raveLiveKnown; }, () => { raveLiveKnown = false; return false; });
 }
 
+// Settings -> Rave plays: "all" or "liked" (presets liked with K, kept in the page's Rave settings). Only these two
+// values ever reach the page.
+function ravePlaysScript() {
+  return "window.__tunelyRavePlays = " + JSON.stringify(settings.raveplays === "liked" ? "liked" : "all") + "; true";
+}
+{
+  const sel = document.querySelector(".mainbar .settingitem .manualinp select[name='raveplays']");
+  if (sel) sel.addEventListener("change", () => guestExec("rave plays", ravePlaysScript())); // ui.js saves the value
+}
+
 async function raveOpen() {
   // the page may have reloaded since startup injected the plugin
   if (!(await guestExec("rave present", "!!window.__tunelyRave"))) await addscript("plugins/rave.js");
@@ -17,6 +27,7 @@ async function raveOpen() {
     await addscript("plugins/rave-looks.js");
     await addscript("plugins/rave-vendor.js");
   }
+  await guestExec("rave plays", ravePlaysScript());
   const live = await raveLiveCheck();
   try { webview.focus(); } catch (_) { /* not attached yet */ } // keys ([ ] A Esc) go to the page
   return guestExec("rave open", "window.__tunelyRave ? window.__tunelyRave.open(" + JSON.stringify({ raveLive: live }) + ") : false");
@@ -58,6 +69,7 @@ async function ravePopStart() {
     await addscript("plugins/rave-looks.js"); // the catalogue (preset ids) must match the window's copy
     await addscript("plugins/rave-vendor.js");
   }
+  await guestExec("rave plays", ravePlaysScript());
   ravePopOn = true; // before popout(true): its first sync message must not be dropped
   const ok = await guestExec("rave popout", "window.__tunelyRave ? window.__tunelyRave.popout(true) : false");
   if (!ok) { ravePopOn = false; tunelyApi.raveWindow("close"); return false; }

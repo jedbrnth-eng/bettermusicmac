@@ -25,6 +25,8 @@ Ported later from BetterSoundCloud 0.9.x (MIT, same notice), with credit in each
 - The song showcase controls (`core/showcase-controls.js`, `app/lib/js/showcase-controls.js`): the idea and key map of
   its `src/renderer/showcase/Showcase.svelte`, commit `0d0bc32` (PR #131 by Jeter361); the code is new. Their icons
   are Google's Material Icons paths (Apache-2.0, listed below).
+- Liked Rave presets (`plugins/rave.js`, the `K` key and Settings → Rave plays): the idea of its liked MilkDrop presets,
+  commit `74c144b` (PR #131 by Jeter361); the code is new.
 
 ## Themes
 

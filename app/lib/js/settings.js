@@ -61,6 +61,8 @@ let settings = {
   lyricsstyle: dbResolve("settings.lyricsstyle", "classic"), // "classic" lines | "messages" (core/lyrics-messages.js)
   // ---- Comment bubbles in Rave mode (OFF by default: showing other people's comment text is opt-in) ----
   commentbubbles: dbResolve("settings.commentbubbles", false),
+  // ---- Rave mode: which presets play, "all" or "liked" (the ones liked with K in Rave mode) ----
+  raveplays: dbResolve("settings.raveplays", "all"),
   // ---- Mix chapters (tracklist ticks + current sub-track) ----
   mixchapters: dbResolve("settings.mixchapters", true),
   // ---- BPM and key HUD in the player bar (OFF by default: it analyses the audio while a track plays) ----
@@ -122,6 +124,7 @@ function updateLS() {
   dbSetItem("settings.lyricsmini", settings.lyricsmini);
   dbSetItem("settings.lyricsstyle", settings.lyricsstyle);
   dbSetItem("settings.commentbubbles", settings.commentbubbles);
+  dbSetItem("settings.raveplays", settings.raveplays);
   dbSetItem("settings.mixchapters", settings.mixchapters);
   dbSetItem("settings.bpmhud", settings.bpmhud);
   dbSetItem("settings.smoothmix", settings.smoothmix);

@@ -103,7 +103,7 @@ Media keys work while the app is in the background. In-app shortcuts are also li
 | Slower · Faster · Normal speed | `Cmd+Alt+,` · `Cmd+Alt+.` · `Cmd+Alt+0` |
 | Loop: set A · set B · clear | `Cmd+Alt+A` · `Cmd+Alt+B` · `Cmd+Alt+⌫` |
 | Like current track · Copy track link | `Cmd+Alt+F` · `Cmd+Shift+C` |
-| Rave mode (visualizer) | `Cmd+Shift+V`; inside: `]` / `[` preset, `A` auto-advance, `Esc` exit |
+| Rave mode (visualizer) | `Cmd+Shift+V`; inside: `]` / `[` preset, `A` auto-advance, `K` like this preset, `Esc` exit |
 
 </details>
 

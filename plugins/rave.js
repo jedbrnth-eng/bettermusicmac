@@ -31,6 +31,8 @@
   const POP_FPS = 60;             // frames per second the page sends to the Rave window
   const STALE_MS = 500;           // window: a feed older than this draws as silence (page paused / reloading)
   const HINT_MS = 8000;
+  const LIKE_MS = 2000;           // how long "Liked: <preset>" stays
+  const HINT_TEXT = (head) => head + " \u00B7 K like \u00B7 Esc exit";
   const REMOTE_MIN_DT = 1 / 60 - 0.003; // window: at most ~60 draws/s on 120 Hz displays (OBS captures 60)
 
   // ================= pure helpers (exported as __tunelyRave.util for the tests) =================
@@ -322,7 +324,24 @@
 
   function sanitize(s, ids) {
     const src = s && typeof s === "object" ? s : {};
-    return { preset: typeof src.preset === "string" && ids.indexOf(src.preset) >= 0 ? src.preset : ids[0] || "", auto: src.auto !== false };
+    return { preset: typeof src.preset === "string" && ids.indexOf(src.preset) >= 0 ? src.preset : ids[0] || "", auto: src.auto !== false, liked: cleanLiked(src.liked, ids) };
+  }
+  // Liked presets (K): ids still in the catalogue, each once, in the order they were liked, at most LIKED_MAX.
+  // Idea from BetterSoundCloud 0.9.x (MIT), commit 74c144b; our code.
+  const LIKED_MAX = 200;
+  function cleanLiked(v, ids) {
+    const out = [];
+    if (!Array.isArray(v)) return out;
+    for (const id of v) if (typeof id === "string" && ids.indexOf(id) >= 0 && out.indexOf(id) < 0 && out.length < LIKED_MAX) out.push(id);
+    return out;
+  }
+  /** "liked" only when the shell says so (Settings -> Rave plays); anything else plays every preset */
+  function readPlays() { let v = ""; try { v = window.__tunelyRavePlays; } catch (_) { v = ""; } return v === "liked" ? "liked" : "all"; }
+  /** previous pool entry before cur in list order (cyclic); cur outside the pool -> the last pool entry before it */
+  function prevInPool(pool, cur) {
+    if (!pool || !pool.length) return cur - 1;
+    for (let k = pool.length - 1; k >= 0; k--) if (pool[k] < cur) return pool[k];
+    return pool[pool.length - 1];
   }
   const SNDCDN = /^https:\/\/([a-z0-9-]+\.)+sndcdn\.com\/[^\s"'<>\\]{0,400}$/i;
 
@@ -510,6 +529,7 @@
   // Rave window: page side (popout) and window side (REMOTE)
   let popout = false, popBuf = null, popSeq = 0, syncSeq = 0, pumpTimer = false, pumpDue = 0, logicalBlendUntil = 0, lastTrack = null;
   let popBtn = null, remoteCmd = null, remoteRun = false, feedLast = null, showText = false, remoteText = null, hintTimer = 0;
+  let likeEl = null, likeTimer = 0;
   // Comment bubbles. Page: the setting flag, the playing track's texts (comment collector), the planner, spawn times (for the
   // on-screen cap, the same for the window). Both: the live bubbles and their layer (created on the first bubble only).
   let bubbleOn = false, bubbleData = null, bubblePlanner = null, bubbleTimes = [], bubbleSeq = Math.floor(Math.random() * 1e6) * 1000;
@@ -597,7 +617,12 @@
     });
     bar.appendChild(raveLiveBtn); bar.appendChild(popBtn); bar.appendChild(x);
     root.appendChild(bar);
-    hintEl = el("div", "position:absolute;right:18px;bottom:16px;opacity:.55;transition:opacity .4s;" + ui, "[ ] preset \u00B7 A auto \u00B7 Esc exit");
+    hintEl = el("div", "position:absolute;right:18px;bottom:16px;opacity:.55;transition:opacity .4s;" + ui, HINT_TEXT("[ ] preset \u00B7 A auto"));
+    // K: "Liked: <preset>" for a moment, top centre, still (no animation: it sits over flash-limited visuals)
+    likeEl = el("div", "position:absolute;left:50%;top:18px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(10,10,16,.72);border:1px solid rgba(255,255,255,.14);display:none;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;" + ui);
+    likeEl.id = "tunely-rave-like";
+    likeEl.setAttribute("role", "status");
+    root.appendChild(likeEl);
     hintEl.id = "tunely-rave-hint";
     root.appendChild(hintEl);
     // Comment bubbles are off by default: say so (and where to turn them on) when this track has comments to show
@@ -693,7 +718,7 @@
       idx = list.indexOf(p);
       lastSwitchT = lastFrameT == null ? nowS() : lastFrameT;
       logicalBlendUntil = lastSwitchT + (blendSec > 0 ? blendSec : 0);
-      if (presetEl) presetEl.textContent = p.name;
+      if (presetEl) presetEl.textContent = presetLabel(p);
       stats.events.push({ t: +(lastSwitchT - startT).toFixed(3), preset: p.id, why: why || "", beat: curBeat });
       if (stats.events.length > 200) stats.events.shift();
       sendSync(blendSec);
@@ -714,7 +739,7 @@
         active = e;
         lastSwitchT = lastFrameT == null ? nowS() : lastFrameT;
         logicalBlendUntil = lastSwitchT + (blendSec > 0 ? blendSec : 0);
-        if (presetEl) presetEl.textContent = p.name;
+        if (presetEl) presetEl.textContent = presetLabel(p);
         stats.events.push({ t: +(lastSwitchT - startT).toFixed(3), preset: p.id, why: why || "", beat: curBeat });
         if (stats.events.length > 200) stats.events.shift();
         sendSync(blendSec);
@@ -727,9 +752,39 @@
   // the engine knows when its blend ends; with no engine (pop-out only) the planned blend time stands in for it
   const engineBlending = (t) => (active ? !!active.blending() : t < logicalBlendUntil);
   function choose(id) { const i = list.findIndex((p) => p.id === id); return i >= 0 ? i : 0; }
+  /** Rave plays: liked only, and something is liked -> the liked presets' places in the list (sorted); else null */
+  function likedPool() {
+    if (REMOTE || !settings || readPlays() !== "liked" || !settings.liked || !settings.liked.length) return null;
+    const pool = [];
+    list.forEach((p, i) => { if (settings.liked.indexOf(p.id) >= 0) pool.push(i); });
+    return pool.length ? pool : null;
+  }
   function userStep(d) {
     idleForced = false;
-    if (select(idx + d, reduced ? 3 : 1.5, "key", d < 0 ? -1 : 1)) { settings.preset = list[idx].id; persist(settings); }
+    const pool = likedPool();
+    const to = pool ? (d < 0 ? prevInPool(pool, idx) : nextInPool(pool, idx)) : idx + d;
+    if (to === idx && pool) return; // one liked preset: it stays
+    if (select(to, reduced ? 3 : 1.5, "key", d < 0 ? -1 : 1)) { settings.preset = list[idx].id; persist(settings); }
+  }
+  function presetLabel(p) { return (settings && settings.liked && settings.liked.indexOf(p.id) >= 0 ? "\u2665 " : "") + p.name; }
+  function showLike(text) {
+    if (!likeEl) return;
+    likeEl.textContent = text;
+    likeEl.style.display = "block";
+    clearTimeout(likeTimer);
+    likeTimer = setTimeout(() => { likeTimer = 0; if (likeEl) likeEl.style.display = "none"; }, LIKE_MS);
+  }
+  function toggleLike() {
+    const p = list[idx];
+    if (!p || !settings) return;
+    const liked = settings.liked || (settings.liked = []);
+    const at = liked.indexOf(p.id);
+    if (at >= 0) liked.splice(at, 1);
+    else { if (liked.length >= LIKED_MAX) liked.shift(); liked.push(p.id); }
+    persist(settings);
+    if (presetEl) presetEl.textContent = presetLabel(p);
+    showLike((at >= 0 ? "Unliked: " : "\u2665 Liked: ") + p.name);
+    wake();
   }
 
   // ================= Playing position (comment bubbles) =================
@@ -982,7 +1037,8 @@
     };
     if (popout) sendFrame(f, sampleT);
     if (!idleForced && shouldAdvance({ auto: settings.auto && !reduced, blending: !!xfade || engineBlending(t), locked: c.locked, newBeat: c.newBeat, beatIdx: c.beatIdx, sinceSwitch: t - lastSwitchT, minDwell: after ? after.minDwell : 0 })) {
-      const to = after ? nextInPool(afterPool, idx) : idx + 1, blend = blendSeconds(c.locked, c.period, reduced);
+      const liked = after ? null : likedPool();
+      const to = after ? nextInPool(afterPool, idx) : liked ? nextInPool(liked, idx) : idx + 1, blend = blendSeconds(c.locked, c.period, reduced);
       if (select(to, after ? Math.max(blend, after.blend) : blend, "auto")) { settings.preset = list[idx].id; persist(settings); }
     }
     if (bubblesPlanned()) bubbleFrame(t);
@@ -1012,7 +1068,8 @@
     const blend = blendSeconds(lastLocked, lastPeriod, reduced);
     const giveUp = darkRun >= DARK.maxRun;
     if (giveUp) darkGaveUp = true;
-    const to = giveUp ? choose(IDLE_LOOK) : idx + 1;
+    const liked = likedPool();
+    const to = giveUp ? choose(IDLE_LOOK) : liked && liked.length > 1 ? nextInPool(liked, idx) : idx + 1;
     if (giveUp && list[to] && list[to].id === (list[idx] && list[idx].id)) return; // already on it: just stop
     if (select(to, blend, "dark")) { settings.preset = list[idx].id; persist(settings); }
   }
@@ -1160,10 +1217,14 @@
     if (k === "Escape") { e.preventDefault(); e.stopPropagation(); close("esc"); }
     else if (k === "]") { e.preventDefault(); e.stopPropagation(); userStep(1); }
     else if (k === "[") { e.preventDefault(); e.stopPropagation(); userStep(-1); }
+    else if (k === "k" || k === "K") {
+      e.preventDefault(); e.stopPropagation();
+      if (!e.repeat) toggleLike();
+    }
     else if (k === "a" || k === "A") {
       e.preventDefault(); e.stopPropagation();
       settings.auto = !settings.auto; persist(settings);
-      if (hintEl) hintEl.textContent = (settings.auto ? "Auto on" : "Auto off") + " \u00B7 [ ] preset \u00B7 Esc exit";
+      if (hintEl) hintEl.textContent = HINT_TEXT((settings.auto ? "Auto on" : "Auto off") + " \u00B7 [ ] preset");
       wake();
     }
   }
@@ -1192,6 +1253,7 @@
     bubblePlanner = null; bubbleTimes = []; bubbleData = null; pulseUsed = 0;
     for (const k of Object.keys(bstats)) bstats[k] = 0;
     idx = choose(!REMOTE && reduced && !readSaved() ? IDLE_LOOK : settings.preset);
+    { const pool = likedPool(); if (pool && pool.indexOf(idx) < 0) idx = pool[0]; } // Rave plays: liked only
     // a saved preset that is gone (removed from the list): open the fallback and stop pointing at the missing one
     const was = !REMOTE ? readSaved() : null;
     if (was && typeof was.preset === "string" && was.preset !== settings.preset) persist(settings);
@@ -1223,6 +1285,7 @@
     root.style.display = "block";
     pageScrollbars(true);
     if (!select(idx, 0, "open")) { setNote("Visuals need WebGL 2, which isn't available here"); }
+    if (!REMOTE && readPlays() === "liked" && !likedPool()) showLike("No liked presets yet: K likes the one on screen");
     window.addEventListener("keydown", onKey, true);
     if (REMOTE) applyText(); else lastTrack = updateInfo();
     updateLoop();
@@ -1297,7 +1360,7 @@
     hint: () => { showHint(); return true; },
     presetIds: () => list.map((p) => p.id),
     prev: () => (REMOTE || !(open || popout) ? false : (userStep(-1), true)),
-    state: () => ({ open, popout, remote: REMOTE, showText, running: !!rafId, preset: list[idx] ? list[idx].id : "", afterparty: !!after, calm: afterPool ? afterPool.indexOf(idx) >= 0 : null, auto: settings ? settings.auto : true, reduced, idle: idleForced, playing, tap: !!tap, presets: list.length, note: noteEl ? noteEl.textContent : "", rms: lastRms, bpm: lastBpm, locked: lastLocked, closedBy,
+    state: () => ({ liked: settings && settings.liked ? settings.liked.slice() : [], plays: readPlays(), open, popout, remote: REMOTE, showText, running: !!rafId, preset: list[idx] ? list[idx].id : "", afterparty: !!after, calm: afterPool ? afterPool.indexOf(idx) >= 0 : null, auto: settings ? settings.auto : true, reduced, idle: idleForced, playing, tap: !!tap, presets: list.length, note: noteEl ? noteEl.textContent : "", rms: lastRms, bpm: lastBpm, locked: lastLocked, closedBy,
       bubbles: { on: REMOTE ? showText : bubbleOn, planned: bubblesPlanned(), texts: bubbleData ? bubbleData.list.length : 0, onScreen: bubbles.length, layer: !!bubbleLayer, note: bubbleNoteEl ? bubbleNoteEl.textContent : "" } }),
     resetStats: () => { for (const k of ["intervals", "renderMs", "latency", "transit"]) stats[k].length = 0; return true; }, // proof hook: steady-state numbers
     stats: (withSeries) => {
@@ -1312,7 +1375,7 @@
         events: stats.events.slice(), series: withSeries ? stats.series.slice() : undefined,
       };
     },
-    util: { calmPool, nextInPool, readAfterparty, meanLuminance, createTransitionCounter, maxFlashesPerSecond, createFlashLimiter, createBeatClock, shouldAdvance, blendSeconds, sanitize, catalogue,
+    util: { cleanLiked, prevInPool, calmPool, nextInPool, readAfterparty, meanLuminance, createTransitionCounter, maxFlashesPerSecond, createFlashLimiter, createBeatClock, shouldAdvance, blendSeconds, sanitize, catalogue,
       BUBBLE, createBubblePlanner, bubbleAlpha, compositeBubbles, pickSlot, BUBBLE_SLOTS, DARK, createDarkGuard },
   };
 })();
