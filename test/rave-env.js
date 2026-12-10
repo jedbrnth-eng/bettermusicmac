@@ -234,7 +234,7 @@ function makeEnv({ saved = null, playing = true, tap = true, encrypted = false, 
   if (frames || remote) vm.runInContext(FRAME_SRC, win, { filename: "plugins/rave-frame.js" });
   vm.runInContext(PLUGIN, win, { filename: "plugins/rave.js" });
 
-  const key = (k) => { const e = { key: k, prevented: false, preventDefault() { this.prevented = true; }, stopPropagation() {} }; for (const f of listeners.window.keydown || []) f(e); return e; };
+  const key = (k, extra) => { const e = { key: k, ...(extra || {}), prevented: false, preventDefault() { this.prevented = true; }, stopPropagation() {} }; for (const f of listeners.window.keydown || []) f(e); return e; };
   return {
     win, api: () => win.__tunelyRave, advance, gpu,
     resizeTo: (w, h, dpr) => { win.innerWidth = w; win.innerHeight = h; if (dpr) win.devicePixelRatio = dpr; for (const f of listeners.window.resize || []) f({}); }, key, store, bar, playBtn, eng, created, connections, fxNode, listeners,

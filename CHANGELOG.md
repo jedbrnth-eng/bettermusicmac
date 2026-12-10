@@ -29,6 +29,24 @@ THIRD-PARTY-NOTICES.md).
   Player+ last reported the position, and a timer aims at the next line (measured in a 3-minute simulation: mean
   201 ms late before, 5 ms after).
 
+Other ideas from BetterSoundCloud 0.9:
+
+- Fixed: SoundCloud reloading over and over with no way to sign in. When SoundCloud stops accepting a saved sign-in
+  and its own sign-out can't remove it, the page signed itself out every few seconds. The app now notices (three
+  sign-outs within 30 seconds), leaves the page, removes only SoundCloud's three sign-in cookies, and opens SoundCloud
+  signed out, ready to sign in again. One sign-out of your own is left alone. Ported from BetterSoundCloud 0.9.x
+  (PR #129 by Jeter361).
+- Song showcase controls: move the pointer over the song showcase (`Cmd+Shift+S`) and a bar shows previous, play or
+  pause, next, volume down, mute and volume up; it fades once the pointer rests. While the showcase is open, `Space`,
+  `←` / `→`, `-` / `+` and `M` do the same. Play and skip take the same path as the media keys and the tray; the
+  volume is SoundCloud's own, and its level shows for a moment. Text fields keep their keys, and Cmd shortcuts pass
+  through. With Reduce Motion on, nothing fades. Idea from BetterSoundCloud 0.9.x (PR #131 by Jeter361).
+- Rave mode: liked presets. `K` likes the preset on screen (`K` again unlikes it) and shows its name for a moment;
+  liked ones carry a ♥ in the corner. Settings → **Rave plays → Liked only** keeps `]` / `[` and auto-advance to the
+  ones you liked; with nothing liked yet everything plays, and Rave mode says how to like one. Likes are kept on
+  this Mac. The 40 presets stay the ones measured for flash safety. Idea from BetterSoundCloud 0.9.x (PR #131 by
+  Jeter361).
+
 ## 0.9.1 (10 Dec 2026)
 
 - New app icon: five glass waveform bars in the Sea Glass colour of the default theme, on Apple's macOS icon grid.

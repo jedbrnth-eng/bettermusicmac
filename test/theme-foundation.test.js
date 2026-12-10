@@ -30,7 +30,7 @@ const CONTROLS = read("app", "lib", "css", "controls.css");
 const LOOKS = read("app", "lib", "css", "looks.css");
 const BASE = read("themes", "tunely-base.css");
 const HTML = read("app", "index.html");
-const SHELL_SHEETS = ["main.css", "ui.css", "downloads.css", "cleaner.css", "glass.css", "lyrics-messages.css", "lyrics-stage.css", "sidebar.css", "controls.css", "looks.css"];
+const SHELL_SHEETS = ["main.css", "ui.css", "downloads.css", "cleaner.css", "glass.css", "lyrics-messages.css", "lyrics-stage.css", "sidebar.css", "showcase-controls.css", "controls.css", "looks.css"];
 
 test("stylesheets: the control set and the per-look rules are loaded last, and hold no colour literal", () => {
   const order = [...HTML.matchAll(/<link rel="stylesheet" href="lib\/css\/([\w.-]+)">/g)].map((m) => m[1]);
@@ -51,7 +51,7 @@ const FLOATING = [
   ".playbackSoundBadge__actionsMenu", ".searchAutocomplete", ".dropbar__content", ".modal__modal", "#tunely-pp-pop", "#tunely-pp-toast", "#tunely-fx-pop", "#tunely-rave-",
   // the app's own window: overlay panes, the palette, toasts, menus, the sidebar pane, the mini-player card
   ".interface .sidebar", ".interface .mainbar", "#dlpanel::before", "#cmdbar .cmdbox", "#dltoast", ".mousectx", "#gotourlslide .opendiv", "#lyricshowcase .lyricpanel",
-  "#songshowcase::before", ".offlinecard", "#scrollerbtn", ".scrlbtnactive", "#appnav", ".card", "#vibepanel .vibebox",
+  "#songshowcase::before", "#songshowcase .sscctl", "#songshowcase .ssclevel", ".offlinecard", "#scrollerbtn", ".scrlbtnactive", "#appnav", ".card", "#vibepanel .vibebox",
 ];
 const RESTING = [".sidebarModule", ".infoStats", ".listenLogin", ".commentForm__input", ".settingitem", ".statcard", ".dlrow", ".themeitem", ".playableTile__artwork", ".fullHero"];
 const ELEVATION = /var\(--cx-(rim|rim-low|glass-shadow|pane-shadow|shadow)\)/;

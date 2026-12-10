@@ -224,6 +224,7 @@ html[data-look="tty"] #lyricshowcase .lyriccol .lyricactive { color: var(--cx-ac
 html[data-look="tty"] #lyricshowcase .lyriccol .lyricline[role="button"]:hover { color: var(--cx-text); background: var(--cx-hover); }
 html[data-look="tty"] #songshowcase { padding: 0; }
 html[data-look="tty"] #songshowcase .closebtn { border-radius: 0; }
+html[data-look="tty"] #songshowcase .sscctl, html[data-look="tty"] #songshowcase .sscbtn, html[data-look="tty"] #songshowcase .ssclevel { border-radius: 0; } /* showcase controls: square like the rest of TTY */
 html[data-look="tty"] .statcard b { font: var(--cx-type-display) var(--uifont); }
 
 /* ---- the scanline texture (TTY): a still overlay of the whole window. It never takes a click (pointer-events: none

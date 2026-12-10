@@ -29,6 +29,15 @@ Ideas and code ported from later BetterSoundCloud releases (same MIT notice, rea
 | A timer aimed at the next lyric line's start | `src/shared/lyric-clock.ts` | `app/lib/js/lyrics.js` |
 | The track's length while SoundCloud's clock shows the time left (#132) | commit `cc4f029`, `src/shared/now-playing.ts` (`trackLength`) | `core/bus.js`, `core/time.js`, `plugins/player-plus.js` |
 
+Ported later from BetterSoundCloud 0.9.x (MIT, same notice), with credit in each file:
+- The sign-out loop fix (`core/sign-out-loop.js`, `src/main/sign-out-loop.js`): from its `src/shared/sign-out-loop.ts`
+  and `src/main/sign-out-loop.ts`, commits `3f3d6f2` and `e01d65a` (PR #129 by Jeter361, follow-up by AlirezaKJ).
+- The song showcase controls (`core/showcase-controls.js`, `app/lib/js/showcase-controls.js`): the idea and key map of
+  its `src/renderer/showcase/Showcase.svelte`, commit `0d0bc32` (PR #131 by Jeter361); the code is new. Their icons
+  are Google's Material Icons paths (Apache-2.0, listed below).
+- Liked Rave presets (`plugins/rave.js`, the `K` key and Settings → Rave plays): the idea of its liked MilkDrop presets,
+  commit `74c144b` (PR #131 by Jeter361); the code is new.
+
 ## Themes
 
 | Theme | Author | Source | Licence |

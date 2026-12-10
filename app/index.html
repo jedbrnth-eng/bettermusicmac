@@ -17,6 +17,7 @@
 	<link rel="stylesheet" href="lib/css/lyrics-messages.css">
 	<link rel="stylesheet" href="lib/css/lyrics-stage.css">
 	<link rel="stylesheet" href="lib/css/sidebar.css">
+	<link rel="stylesheet" href="lib/css/showcase-controls.css">
 	<link rel="stylesheet" href="lib/css/controls.css">
 	<link rel="stylesheet" href="lib/css/looks.css">
 	<script src="lib/js/shim.js"></script>
@@ -159,6 +160,19 @@
 							<input name="commentbubbles" type="checkbox">
 							<span class="slider"></span>
 						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Rave plays</div>
+						<div class="description">Which presets Rave mode plays. Press <kbd>K</kbd> in Rave mode to like the preset on screen (press it again to unlike it); its name shows for a moment. <b>Liked only</b> keeps <kbd>]</kbd> / <kbd>[</kbd> and auto-advance to the ones you liked, and plays them all until you have liked one. Likes are kept on this Mac.</div>
+					</div>
+					<div class="manualinp">
+						<select name="raveplays">
+							<option value="all">All presets</option>
+							<option value="liked">Liked only</option>
+						</select>
 					</div>
 				</div>
 				<div class="gapline"></div>
@@ -849,10 +863,11 @@
 					<tr><td>Play / Pause, Next, Previous</td><td><kbd>Media keys</kbd> (global) or <kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> / <kbd>→</kbd> / <kbd>←</kbd></td></tr>
 					<tr><td>Mini-player</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td></tr>
 					<tr><td>Song showcase / Lyrics (open and close; also the Lyrics button in the player bar)</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> / <kbd>L</kbd></td></tr>
+					<tr><td>Song showcase controls (while it is open): play / pause, previous / next, volume down / up, mute</td><td><kbd>Space</kbd>, <kbd>←</kbd> / <kbd>→</kbd>, <kbd>-</kbd> / <kbd>+</kbd>, <kbd>M</kbd></td></tr>
 					<tr><td>Go to SoundCloud URL</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>L</kbd></td></tr>
 					<tr><td>Back / Forward / Reload</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> / <kbd>R</kbd></td></tr>
 					<tr><td>Theme 1-8 / next theme</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1..8</kbd> / <kbd>T</kbd></td></tr>
-					<tr><td>Rave mode (visualizer): next / previous preset, auto-advance, exit</td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (Windows/Linux <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd>), then <kbd>]</kbd> / <kbd>[</kbd>, <kbd>A</kbd>, <kbd>Esc</kbd></td></tr>
+					<tr><td>Rave mode (visualizer): next / previous preset, auto-advance, like this preset, exit</td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (Windows/Linux <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd>), then <kbd>]</kbd> / <kbd>[</kbd>, <kbd>A</kbd>, <kbd>K</kbd>, <kbd>Esc</kbd></td></tr>
 					<tr><td>Rave window for OBS (visuals only; Playback menu, palette or Pop out in Rave mode): preset, track text, full screen, close</td><td><kbd>]</kbd> / <kbd>[</kbd>, <kbd>T</kbd>, <kbd>F</kbd>, <kbd>Esc</kbd></td></tr>
 					<!-- Player+ -->
 					<tr><td>Player+ panel (speed, pitch, A–B loop)</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd></td></tr>
@@ -920,7 +935,7 @@
 		<div data-click="lyricshowcasecls" class="closediv"></div>
 	</div>
 
-	<div id="songshowcase" class="fadesongshowcase">
+	<div id="songshowcase" class="fadesongshowcase" tabindex="-1" role="dialog" aria-label="Now playing">
 		<div class="smallrow">
 			<div data-click="songshowcasecls" class="closebtn">				
 				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="m480-424 116 116q11 11 28 11t28-11q11-11 11-28t-11-28L536-480l116-116q11-11 11-28t-11-28q-11-11-28-11t-28 11L480-536 364-652q-11-11-28-11t-28 11q-11 11-11 28t11 28l116 116-116 116q-11 11-11 28t11 28q11 11 28 11t28-11l116-116Zm0 344q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>
@@ -1085,6 +1100,8 @@
 	<script src="../core/theme-preview.js"></script>
 	<script src="lib/js/settings.js"></script>
 	<script src="lib/js/app.js"></script>
+	<script src="../core/showcase-controls.js"></script>
+	<script src="lib/js/showcase-controls.js"></script>
 	<script src="lib/js/player-plus.js"></script>
 	<script src="lib/js/startup.js"></script>
 	<script src="lib/js/sidebar.js"></script>

@@ -24,6 +24,7 @@ const { createDownloader } = require("./src/main/downloader");
 const { registerDownloadIpc } = require("./src/main/download-ipc");
 const { createDiscord } = require("./src/main/discord");
 const { importFromBetterSoundCloud } = require("./src/main/bsc-import");
+const { watchSignOutLoop } = require("./src/main/sign-out-loop"); // ported from BetterSoundCloud 0.9.x (MIT)
 const { createDockMenu } = require("./src/main/nowplaying"); // Player+
 const { createRaveLive } = require("./src/main/ravelive"); // Rave mode: "Open in RAVE LIVE"
 const { createRaveWindow, RAVEWIN_URL } = require("./src/main/ravewin"); // Rave window (OBS)
@@ -259,6 +260,9 @@ app.on("web-contents-created", (_e, contents) => {
     contents.on("will-redirect", topFrameRedirects(guard));
     // The shell's scripts and CSS run in the view only while its committed page is SoundCloud (src/main/view-guard.js).
     onlyOnSoundCloud(contents);
+    // A sign-in SoundCloud no longer accepts and its own /logout cannot clear made the page sign itself out every few
+    // seconds, forever. Three trips to /logout in 30 s: clear the sign-in and open SoundCloud signed out.
+    watchSignOutLoop(contents, { startUrl: () => "https://soundcloud.com/discover" });
   } else {
     contents.on("will-redirect", guard);
   }

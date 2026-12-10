@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+   Song showcase controls (app/lib/js/showcase-controls.js): one glass pill at the bottom centre, in the same tokens as
+   the rest of the app (core/themes.js sets every --cx-*). Hidden until the pointer moves; the pointer hides with it. */
+#songshowcase:focus { outline: none; }
+#songshowcase.sscidle, #songshowcase.sscidle * { cursor: none; }
+
+#songshowcase .sscctl {
+  position: absolute; left: 50%; bottom: calc(var(--cx-s-6) + var(--cx-s-6) + var(--cx-s-5)); z-index: 2;
+  display: flex; align-items: center; gap: var(--cx-s-1); padding: var(--cx-s-1) var(--cx-s-2);
+  border-radius: 999px; background: var(--cx-glass-strong); box-shadow: var(--cx-pane-shadow);
+  -webkit-backdrop-filter: var(--cx-glass-filter); backdrop-filter: var(--cx-glass-filter);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 6px);
+  transition: opacity var(--cx-motion), visibility var(--cx-motion), transform var(--cx-motion);
+}
+#songshowcase .sscctl.sscshow { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+#songshowcase .sscbtn {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--cx-text); cursor: pointer;
+  transition: background-color var(--cx-motion), transform var(--cx-motion);
+}
+#songshowcase .sscbtn svg { width: 22px; height: 22px; fill: currentColor; }
+#songshowcase .sscbtn:hover { background: var(--cx-hover); }
+#songshowcase .sscbtn.sscpress, #songshowcase .sscbtn:active { transform: scale(0.92); }
+#songshowcase .sscbtn:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+#songshowcase .sscbtn.sscmain { width: 48px; height: 48px; background: var(--cx-accent); color: var(--cx-on-accent); }
+#songshowcase .sscbtn.sscmain svg { width: 26px; height: 26px; }
+#songshowcase .sscbtn[aria-pressed="true"] { color: var(--cx-accent); }
+#songshowcase .sscsep { width: 1px; height: 20px; margin: 0 var(--cx-s-1); background: var(--cx-line); }
+
+#songshowcase .ssclevel {
+  position: absolute; left: 50%; bottom: calc(var(--cx-s-6) + var(--cx-s-6) + var(--cx-s-5) + 64px); z-index: 2;
+  padding: var(--cx-s-1) var(--cx-s-3); border-radius: 999px; background: var(--cx-glass-strong); box-shadow: var(--cx-pane-shadow);
+  color: var(--cx-text); font: var(--cx-type-caption) var(--uifont); font-variant-numeric: tabular-nums; white-space: nowrap;
+  opacity: 0; visibility: hidden; transform: translateX(-50%); transition: opacity var(--cx-motion), visibility var(--cx-motion);
+}
+#songshowcase .ssclevel.sscshow { opacity: 1; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  #songshowcase .sscctl, #songshowcase .ssclevel, #songshowcase .sscbtn { transition: none; }
+  #songshowcase .sscctl, #songshowcase .sscctl.sscshow { transform: translateX(-50%); }
+  #songshowcase .sscbtn.sscpress, #songshowcase .sscbtn:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #songshowcase .sscctl, #songshowcase .ssclevel { background: var(--cx-glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

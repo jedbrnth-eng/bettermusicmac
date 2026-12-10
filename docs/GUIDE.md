@@ -84,6 +84,7 @@ and your top artists and tracks. **Stored only on this computer**; nothing is se
 | Download what's playing · Downloads panel · Download this page | `Cmd+Shift+D` · `Cmd+Alt+D` · `Cmd+Alt+↓` |
 | Command palette | `Cmd+K` |
 | Song showcase · Lyrics | `Cmd+Shift+S` · `Cmd+Shift+L` |
+| Song showcase, while open: play / pause · previous / next · volume down / up · mute | `Space` · `←` / `→` · `-` / `+` · `M` |
 | Go to a SoundCloud URL | `Cmd+L` |
 | Back · Forward · Reload | `Cmd+[` · `Cmd+]` · `Cmd+R` |
 | Theme 1–9 · Next theme | `Cmd+Alt+1..9` · `Cmd+Alt+T` |
@@ -94,7 +95,7 @@ and your top artists and tracks. **Stored only on this computer**; nothing is se
 | Slower · Faster · Normal speed | `Cmd+Alt+,` · `Cmd+Alt+.` · `Cmd+Alt+0` |
 | Loop: set A · set B · clear | `Cmd+Alt+A` · `Cmd+Alt+B` · `Cmd+Alt+⌫` |
 | Like current track · Copy track link | `Cmd+Alt+F` · `Cmd+Shift+C` |
-| Rave mode (visualizer) | `Cmd+Shift+V`; inside: `]` / `[` preset, `A` auto-advance, `Esc` exit |
+| Rave mode (visualizer) | `Cmd+Shift+V`; inside: `]` / `[` preset, `A` auto-advance, `K` like this preset, `Esc` exit |
 
 </details>
 
@@ -148,6 +149,10 @@ palette opens a full-window visualizer for what's playing.
 - Track title, artist and cover in the corner. `]` / `[` next / previous preset, `A` auto-advance on/off, `Esc` or
   the × exits. Auto-advance changes preset only on a phrase boundary (every 32 beats, at least 40 s apart) with a
   two-bar blend; without a clear beat, every 75 s. The last preset and the auto setting are remembered.
+- **Liked presets:** `K` likes the preset on screen (`K` again unlikes it), and its name shows for a moment; liked
+  ones get a ♥ next to their name in the corner. **Settings → Rave plays → Liked only** keeps `]` / `[`,
+  auto-advance and the dark-preset skip to the ones you liked (with nothing liked yet, everything plays). Likes are
+  kept on this Mac. The pop-out Rave window follows the main window's choice.
 - **No fast flashing:** every frame's brightness is measured and full-frame luminance swings are held to at most
   3 flashes per second (WCAG 2.3.1). With *Reduce motion* on (macOS Accessibility), auto-advance is off and changes
   are slower.
@@ -189,6 +194,12 @@ With **Rave mode** open, the lyrics do not cover the visuals: the line being sun
 the screen with the next line under it, and the words light up as they come (word timing is estimated from the line
 times). The text size setting still applies. Close Rave mode to get the full view with its toolbar back. Plain-text
 lyrics have no timing, so they are only shown in the full view.
+
+**Song showcase controls.** Move the pointer over the song showcase and a bar appears at the bottom: previous, play or
+pause, next, volume down, mute and volume up. It fades again once the pointer rests. The keys work while the showcase
+is open: `Space` plays or pauses, `←` / `→` skip, `-` / `+` change the volume and `M` mutes. The volume is
+SoundCloud's own (the same as its volume slider), and the level shows for a moment. Keys typed into a text field are
+left alone. With *Reduce motion* on, the bar appears and goes without fading.
 
 ## Downloader
 

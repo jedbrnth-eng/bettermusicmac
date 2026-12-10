@@ -92,6 +92,7 @@ Media keys work while the app is in the background. In-app shortcuts are also li
 | Download what's playing · Downloads panel · Download this page | `Cmd+Shift+D` · `Cmd+Alt+D` · `Cmd+Alt+↓` |
 | Command palette | `Cmd+K` |
 | Song showcase · Lyrics | `Cmd+Shift+S` · `Cmd+Shift+L` |
+| Song showcase, while open: play / pause · previous / next · volume down / up · mute | `Space` · `←` / `→` · `-` / `+` · `M` |
 | Go to a SoundCloud URL | `Cmd+L` |
 | Back · Forward · Reload | `Cmd+[` · `Cmd+]` · `Cmd+R` |
 | Theme 1–9 · Next theme | `Cmd+Alt+1..9` · `Cmd+Alt+T` |
@@ -102,7 +103,7 @@ Media keys work while the app is in the background. In-app shortcuts are also li
 | Slower · Faster · Normal speed | `Cmd+Alt+,` · `Cmd+Alt+.` · `Cmd+Alt+0` |
 | Loop: set A · set B · clear | `Cmd+Alt+A` · `Cmd+Alt+B` · `Cmd+Alt+⌫` |
 | Like current track · Copy track link | `Cmd+Alt+F` · `Cmd+Shift+C` |
-| Rave mode (visualizer) | `Cmd+Shift+V`; inside: `]` / `[` preset, `A` auto-advance, `Esc` exit |
+| Rave mode (visualizer) | `Cmd+Shift+V`; inside: `]` / `[` preset, `A` auto-advance, `K` like this preset, `Esc` exit |
 
 </details>
 
