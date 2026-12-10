@@ -574,14 +574,14 @@ test("lookup: the track's length and up to 3 more candidate names go with the re
 });
 
 test("the state line credits the LRCLIB record, and says when the timing was for another length of the track", async () => {
-  const env = makeEnv({ replies: [Object.assign({}, OK, { match: { artist: "Bicep", track: "Glue" } }), { status: "ok", synced: "", plain: "one\ntwo", otherEdit: true, match: { artist: "Bicep", track: "Glue (Extended)" } }] });
+  const env = makeEnv({ replies: [Object.assign({}, OK, { match: { artist: "Bicep", track: "Glue" } }), { status: "ok", synced: "", plain: "one\ntwo", otherEdit: true, match: { artist: "Bicep", track: "Apricots (Extended)" } }] });
   await env.play("Bicep - Glue", "Bicep");
   env.L.open();
   await env.flush();
   assert.match(env.els.lyricstate.textContent, /^Synced \u00b7 LRCLIB: \u201cGlue\u201d by Bicep$/);
-  await env.play("Bicep - Glue (Extended Mix)", "Bicep");
+  await env.play("Bicep - Apricots", "Bicep");
   assert.match(env.els.lyricstate.textContent, /Plain text \(the timed lyrics are for a different length of this track\)/);
-  assert.match(env.els.lyricstate.textContent, /Glue \(Extended\)/);
+  assert.match(env.els.lyricstate.textContent, /Apricots \(Extended\)/);
 });
 
 test("an empty timed line is drawn as an instrumental break, not a blank row", async () => {
@@ -631,4 +631,15 @@ test("line clock: when the next line starts before the next 250 ms check, one ti
   await paused.flush();
   paused.tick();
   assert.equal(p2.length, 0, "paused: the clock is not running, no timer");
+});
+
+
+test("position runs on from when Player+ received its state, not from when the lyrics first looked at it", async () => {
+  const env = makeEnv({ replies: [OK] });
+  await env.play("Bicep - Glue", "Bicep");
+  env.ctx.cursonginfo.songcurrentdur = "0:10";
+  env.ctx.playerPlus = { last: { hasMedia: true, t: 10, paused: false, rate: 1 }, lastAt: env.ctx.Date.now() - 200 };
+  assert.ok(Math.abs(env.L.position() - 10.2) < 1e-9, "200 ms since the push: " + env.L.position());
+  env.ctx.playerPlus = { last: { hasMedia: true, t: 10, paused: false, rate: 1 } };
+  assert.equal(env.L.position(), 10, "an older Player+ without lastAt: from when it was first seen, as before");
 });

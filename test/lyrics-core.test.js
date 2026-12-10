@@ -233,11 +233,11 @@ test("manualQueries: what the listener typed, then without its feat. part", () =
   assert.deepEqual(L.manualQueries("x", ""), []);
 });
 
-const rec = (o) => L.readLrclibRecord(Object.assign({ id: 1, trackName: "T", artistName: "A", duration: 200, instrumental: false, plainLyrics: "", syncedLyrics: "" }, o));
-test("readLrclibRecord: field by field, anything else is null", () => {
+const rec = (o) => L.readLrclibHit(Object.assign({ id: 1, trackName: "T", artistName: "A", duration: 200, instrumental: false, plainLyrics: "", syncedLyrics: "" }, o));
+test("readLrclibHit: field by field, anything else is null", () => {
   assert.deepEqual(rec({ syncedLyrics: "[00:01.00] x", trackName: "T\u0000\u202e x" }), { id: 1, trackName: "T x", artistName: "A", duration: 200, instrumental: false, plainLyrics: "", syncedLyrics: "[00:01.00] x" });
-  for (const junk of [null, 5, "x", [], { id: "1" }, { id: -1 }, { id: 1.5 }]) assert.equal(L.readLrclibRecord(junk), null, JSON.stringify(junk));
-  const odd = L.readLrclibRecord({ id: 2, duration: "200", plainLyrics: 7, syncedLyrics: { a: 1 }, instrumental: "true", trackName: "x".repeat(900) });
+  for (const junk of [null, 5, "x", [], { id: "1" }, { id: -1 }, { id: 1.5 }]) assert.equal(L.readLrclibHit(junk), null, JSON.stringify(junk));
+  const odd = L.readLrclibHit({ id: 2, duration: "200", plainLyrics: 7, syncedLyrics: { a: 1 }, instrumental: "true", trackName: "x".repeat(900) });
   assert.deepEqual([odd.duration, odd.plainLyrics, odd.syncedLyrics, odd.instrumental, odd.trackName.length], [0, "", "", false, 200]);
 });
 

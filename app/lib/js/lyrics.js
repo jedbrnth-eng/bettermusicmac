@@ -25,7 +25,7 @@
   let requestId = 0;
   let timer = null;
   // what the view is about: the playing track, the query used for it, the result and how it is shown
-  const cur = { key: "", query: { artist: "", title: "" }, manual: false, result: null, view: null, state: "idle", line: -1, note: "", lineEls: [] };
+  const cur = { key: "", query: { artist: "", title: "" }, alts: [], manual: false, result: null, view: null, state: "idle", line: -1, note: "", lineEls: [] };
 
   const prefs = () => core.prefsFromSettings(settings);
   const hasTrack = () => !!String(cursonginfo.songtitle || "").trim();
@@ -33,20 +33,24 @@
   const label = (q) => (q.artist && q.title ? q.artist + " \u2014 " + q.title : q.title || q.artist || "");
 
   // ---- position: the page's clock text (1 s steps), refined by Player+'s pushed state when the two agree ----
+  // -> { t, running }: running = the position moves smoothly (Player+ playing), so a timer can aim at a line's start
   let ppSeen = null, ppAt = 0;
-  function position() {
+  function clock() {
     const base = toSeconds(cursonginfo.songcurrentdur);
     try {
       const last = typeof playerPlus !== "undefined" && playerPlus ? playerPlus.last : null;
       if (last !== ppSeen) { ppSeen = last; ppAt = Date.now(); }
+      // run on from when the state arrived (Player+ records it); else from when it was first seen here
+      const at = typeof playerPlus.lastAt === "number" && playerPlus.lastAt > 0 && playerPlus.lastAt <= Date.now() ? playerPlus.lastAt : ppAt;
       if (last && last.hasMedia && typeof last.t === "number") {
-        const age = (Date.now() - ppAt) / 1000;
+        const age = (Date.now() - at) / 1000;
         const t = last.t + (last.paused ? 0 : age * (last.rate > 0 ? last.rate : 1));
-        if (age < 2.5 && Math.abs(t - base) <= 2) return t;
+        if (age < 2.5 && Math.abs(t - base) <= 2) return { t, running: !last.paused };
       }
     } catch (_) { /* Player+ not loaded */ }
-    return base;
+    return { t: base, running: false };
   }
+  const position = () => clock().t;
 
   // ---- drawing (textContent only) ----
   function el(tag, cls, text) {
@@ -86,7 +90,10 @@
     if (typeof window.tunelyLyricsMessages === "object" && window.tunelyLyricsMessages && window.tunelyLyricsMessages.take(view, col, root)) { cur.lineEls = []; cur.line = -1; return; } // Messages style: app/lib/js/lyrics-messages.js
     const synced = view.state === "synced";
     const nodes = view.lines.map((l, i) => {
-      const d = el("div", "lyricline", l.text || "\u00a0");
+      // a timed line without words is an instrumental break (as BetterSoundCloud 0.9 draws it), not a blank row
+      const gap = synced && !l.text;
+      const d = el("div", gap ? "lyricline lyricgap" : "lyricline", gap ? "\u266a" : l.text || "\u00a0");
+      if (gap) d.setAttribute("aria-label", "Instrumental break");
       if (synced) {
         d.setAttribute("role", "button");
         d.setAttribute("tabindex", "0");
@@ -111,7 +118,12 @@
     const track = $("lyrictrack"), state = $("lyricstate");
     if (track) track.textContent = cur.state === "off" || cur.state === "idle" ? "" : label(cur.query);
     let s = STATE_TEXT[cur.state] || "";
-    if (cur.state === "plain" && cur.view && cur.view.fellBack) s = "Plain text (no synced lyrics for this track)";
+    if (cur.state === "plain" && cur.view && cur.view.fellBack) {
+      s = cur.view.why === "length" ? "Plain text (the timed lyrics are for a different length of this track)" : "Plain text (no synced lyrics for this track)";
+    }
+    // which LRCLIB record this is, so a wrong match is easy to spot (and fix with "search again")
+    const credit = (cur.state === "synced" || cur.state === "plain") && cur.view ? core.creditLabel(cur.view.match) : "";
+    if (credit) s += " \u00b7 " + credit;
     if (state) state.textContent = cur.note ? (s ? s + " \u00b7 " : "") + cur.note : s;
     const off = core.offsetLabel(offset());
     for (const id of ["lyricoffset", "lyricsprefoffset"]) { const n = $(id); if (n) n.textContent = off; }
@@ -144,14 +156,29 @@
     cur.state = state;
     cur.view = view || null;
     cur.line = -1;
+    stopLineTimer();
     render();
   }
 
   // ---- following the song ----
+  // A 250 ms check follows seeks and pauses. When the next line starts before the next check, one timer aims at its
+  // start, so a line lights when it is sung instead of up to 250 ms later (idea from BetterSoundCloud 0.9's
+  // lyric-clock.ts, MIT; measured in test/lyrics-ui.test.js "line clock").
+  let lineTimer = null, inLineTimer = false;
+  function stopLineTimer() { if (lineTimer) { clearTimeout(lineTimer); lineTimer = null; } }
+  function armLine() {
+    if (lineTimer || inLineTimer || !timer || !cur.view || cur.view.state !== "synced") return;
+    const c = clock();
+    const next = c.running ? cur.view.lines[Math.max(-1, cur.line) + 1] : null;
+    if (!next) return;
+    const wait = (next.time - offset() - c.t) * 1000;
+    if (!(wait >= 0 && wait < TICK_MS)) return;
+    lineTimer = setTimeout(() => { lineTimer = null; inLineTimer = true; try { follow(); } finally { inLineTimer = false; } }, Math.ceil(wait) + 5);
+  }
   function follow() {
     if (!cur.view || cur.view.state !== "synced") return;
     const idx = core.lineAt(cur.view.lines, position(), offset());
-    if (idx === cur.line) return;
+    if (idx === cur.line) { armLine(); return; }
     cur.line = idx;
     cur.lineEls.forEach((n, i) => {
       n.classList.toggle("lyricpassed", i < idx);
@@ -162,13 +189,14 @@
       try { cur.lineEls[idx].scrollIntoView({ block: "center", behavior: "smooth" }); } catch (_) { /* old engine */ }
     }
     pushLine();
+    armLine();
   }
   /** The ticker runs only while a synced text is on screen, or loaded with the mini-player line on. */
   function schedule() {
     const p = prefs();
     const need = p.on && cur.state === "synced" && (open || p.mini);
     if (need && !timer) timer = setInterval(follow, TICK_MS);
-    else if (!need && timer) { clearInterval(timer); timer = null; }
+    else if (!need && timer) { clearInterval(timer); timer = null; stopLineTimer(); }
     if (need) follow();
   }
   /** The line for the mini-player ("" unless that option is on and a synced line is showing). */
@@ -218,7 +246,9 @@
     showSearch(false);
     let asked;
     inFlight = myId;
-    try { asked = Promise.resolve(tunelyApi.lyrics(cur.query.artist, cur.query.title)); } catch (err) { asked = Promise.reject(err); }
+    // with the track's length (so another edit's timing is never shown) and up to 3 more names to try (src/main/lyrics.js)
+    const more = { duration: toSeconds(cursonginfo.songduration), alts: cur.alts.slice(0, 3), loose: cur.manual };
+    try { asked = Promise.resolve(tunelyApi.lyrics(cur.query.artist, cur.query.title, more)); } catch (err) { asked = Promise.reject(err); }
     asked.then((r) => { if (inFlight === myId) inFlight = 0; return r; }, (err) => { if (inFlight === myId) inFlight = 0; throw err; }).then((r) => {
       if (myId !== requestId) return; // a newer track, a new search or "lyrics off" replaced this request
       if (r && r.status === "cancelled") return; // stopped on purpose: not an answer, never cached
@@ -230,6 +260,8 @@
   /** A new track started playing (app.js). */
   function trackChanged() {
     cur.query = core.cleanQuery(cursonginfo.songtitle, cursonginfo.songartist);
+    const same = (q) => q.artist === cur.query.artist && q.title === cur.query.title;
+    cur.alts = core.lyricsQueries(cursonginfo.songtitle, cursonginfo.songartist).filter((q) => !same(q)).slice(0, 3);
     cur.manual = false;
     cur.key = hasTrack() ? core.trackKey(cursonginfo.songurl, cur.query.artist, cur.query.title) : "";
     cur.result = null;
@@ -249,6 +281,7 @@
     const q = { artist: cap(artist), title: cap(title) };
     if (!prefs().on || !q.title) return false;
     cur.query = q;
+    cur.alts = core.manualQueries(q.artist, q.title).filter((x) => !(x.artist === q.artist && x.title === q.title)).slice(0, 3);
     cur.manual = true;
     load(false);
     return true;

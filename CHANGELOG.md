@@ -4,6 +4,31 @@ Everything BetterMusicMac changed since it was forked from
 [BetterSoundCloud](https://github.com/AlirezaKJ/BetterSoundCloud) 0.7.1 (fork point `62d55e9`, 7 Oct 2026).
 Written from the development history before the first public release.
 
+## Unreleased
+
+Lyrics matching and timing, using what BetterSoundCloud 0.9 does better (MIT; ported files are listed in
+THIRD-PARTY-NOTICES.md).
+
+- Fixed: the track's length when SoundCloud's play bar shows the time left. Clicking the time at the right of the
+  seek bar turns it into "-3:21", and SoundCloud remembers that. The app dropped that text, so the length stayed empty
+  or kept the previous track's: Last.fm got a wrong length, the song showcase and Discord lost their progress, and
+  Player+ read a negative length. The length is now the time passed plus the time left, or the audio's own length when
+  the two agree. (Same bug as BetterSoundCloud #132.)
+- Fixed: Last.fm scrobbled every skipped track when the length was unknown, because "half the length" was 0. A track
+  of unknown length now counts after 4 minutes, a length read a moment after the title is used, and tracks of 30
+  seconds or less never count (Last.fm's rule).
+- Lyrics are matched by length: LRCLIB gets the track's length, and synced lyrics are only used when its version is
+  within 5 seconds. A different edit of the song shows its words as plain text instead of mistimed lines, and the
+  state line says why. Plain lyrics are accepted up to 30 seconds off.
+- Lyrics lookups try up to four spellings of the artist and title (with and without "feat.", and the uploader with the
+  whole title), never more than four requests per track. A search you type yourself is looser about the length.
+- The lyrics state line names the LRCLIB record that was used.
+- LRC files: `[offset:]` is applied, control characters are removed, stray timestamps inside a line are not shown, and
+  an empty timed line shows as ♪ (an instrumental break).
+- Synced lines light up when they start instead of up to about a third of a second late: the clock runs on from when
+  Player+ last reported the position, and a timer aims at the next line (measured in a 3-minute simulation: mean
+  201 ms late before, 5 ms after).
+
 ## 0.9.1 (10 Dec 2026)
 
 - New app icon: five glass waveform bars in the Sea Glass colour of the default theme, on Apple's macOS icon grid.
