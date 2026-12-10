@@ -1,0 +1,252 @@
+/* The shared foundation of everything the app itself draws, for every preset. Loaded after glass.css and sidebar.css,
+   so it has the last word on type and controls; the per-look rules (Graphite, TTY) come after it in looks.css.
+   Tokens only (core/themes.js sets every --cx-* on <html>): no colour is named here.
+
+   1. Type: one scale of five steps (display, title, body, label, caption) in the preset's own font stack. Weight
+      carries the hierarchy: names are 600, everything else in a row is regular; chips and buttons are 500.
+   2. Surfaces, three steps used strictly: the page; resting content (a wash with a 1px line, no rim, no shadow);
+      floating layers (tint + rim + shadow). Text-heavy panes sit on the stronger tint.
+   3. One control set: switch, checkbox, select, text / number / time field, buttons, focus ring, status text.
+   4. Preferences: grouped rows on hairlines, one summary line each, the control on the label's first line. */
+
+/* ---- 1. type ---- */
+html { -webkit-font-smoothing: antialiased; }
+body { font: var(--cx-type-body) var(--uifont); }
+.interface .mainbar h4, #dlpanel .dlhead h3, #lyricshowcase .lyrictrack, .offlinecard h2 {
+  font: var(--cx-type-title) var(--uifont); letter-spacing: var(--cx-tracking-title); text-wrap: balance; color: var(--cx-text);
+}
+.interface .mainbar h4 { margin: var(--cx-s-6) 0 var(--cx-s-2); }
+.interface .mainbar > h4:first-child { margin-top: var(--cx-s-5); }
+.interface .mainbar p, .statsnote, .offlinecard p, #lyricshowcase .lyricmsghint { font: var(--cx-type-body) var(--uifont); color: var(--cx-muted); }
+.interface .mainbar .settingitem .name { font: var(--cx-type-body) var(--uifont); font-weight: 600; color: var(--cx-text); margin: 0; }
+.interface .mainbar .settingitem .description, .interface .mainbar .supportsection .description {
+  font: var(--cx-type-body) var(--uifont); color: var(--cx-muted); max-width: 68ch; margin-top: 2px;
+}
+.interface .sidebar a, .interface .sidebar a .name { font: var(--cx-type-body) var(--uifont); }
+.interface .sidebar a { color: var(--cx-muted); height: 32px; }
+.interface .sidebar a .name { line-height: 32px; }
+.interface .sidebar a:hover, .interface .sidebar a:hover .name { color: var(--cx-text); }
+.interface .sidebar a .icon svg { width: 16px; height: 16px; }
+/* group and section captions */
+.prefgroup, .themegroup, .statlists h5, #dlpanel h4 {
+  font: var(--cx-type-caption) var(--uifont); letter-spacing: var(--cx-tracking-caption); text-transform: uppercase; color: var(--cx-muted);
+}
+.statrow, table.shortcuts, #cmdbar li, #dlpanel, #dltoast, .mousectx li { font: var(--cx-type-body) var(--uifont); }
+.statcard span, #dlpanel .dlmeta, #dlpanel .dlnote, #lyricshowcase .lyricstate, #cmdbar li .cmdhint, .accentpicker .accentnote, .themeauthor { font: var(--cx-type-caption) var(--uifont); color: var(--cx-muted); }
+.accentpicker { font: var(--cx-type-body) var(--uifont); font-weight: 600; color: var(--cx-text); }
+.statcard b { font: var(--cx-type-display) var(--uifont); letter-spacing: var(--cx-tracking-display); }
+#songshowcase #songshowcasesongtitle { font: var(--cx-type-display) var(--uifont); font-size: clamp(40px, 5vw, 56px); letter-spacing: var(--cx-tracking-display); text-wrap: balance; }
+#songshowcase h4 { font: var(--cx-type-title) var(--uifont); color: var(--cx-muted); }
+/* times, counts and readouts line up */
+.interface .mainbar .settingitem .manualinp input[type="time"], .interface .mainbar .settingitem .manualinp input[type="number"],
+.statcard b, .statrow em, #dlpanel .dlmeta, #cmdbar li .cmdhint, #lyricshowcase .lyricoffset, #songshowcase .timestampbar > div, kbd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 2. surfaces ---- */
+/* text-heavy panes: the stronger tint, so long text never sits on a moving backdrop */
+.interface .mainbar, #lyricshowcase .lyricpanel, #dlpanel::before { background: var(--cx-glass-strong); }
+/* resting content inside a pane: no rim, no shadow */
+.statcard { box-shadow: none; }
+#dlpanel .dlstate { box-shadow: none; border-radius: var(--cx-r-chip); font: var(--cx-type-caption) var(--uifont); }
+#songshowcase .row .coverimage img { box-shadow: none; border-radius: var(--cx-r-pane); }
+kbd { font: var(--cx-type-caption) var(--cx-font-mono); border-radius: var(--cx-r-chip); }
+
+/* ---- 3. controls ---- */
+/* switch: 36 x 20; the knob is the text colour when off and the on-accent colour when on, so "on" is the lit state */
+.interface .mainbar .settingitem .toggle .switch { font-size: 0; width: 36px; height: 20px; flex: none; }
+.interface .mainbar .settingitem .toggle .slider {
+  border: 0; border-radius: 999px; background: color-mix(in srgb, var(--cx-text) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--cx-line-strong); transition: background-color var(--cx-motion);
+}
+.interface .mainbar .settingitem .toggle .slider:before {
+  width: 16px; height: 16px; left: 2px; bottom: 2px; border-radius: 50%; background-color: var(--cx-text); box-shadow: none;
+  transform: none; transition: transform var(--cx-motion), background-color var(--cx-motion);
+}
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider { border: 0; background: var(--cx-accent); box-shadow: none; }
+.interface .mainbar .settingitem .toggle .switch input:checked + .slider:before { background-color: var(--cx-on-accent); transform: translateX(16px); }
+.interface .mainbar .settingitem .toggle .switch input:focus-visible + .slider { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.interface .mainbar .settingitem .toggle .switch input:disabled + .slider { opacity: 0.5; cursor: default; }
+
+/* checkbox: a 16 px box with the strong line, filled with the accent and ticked in the on-accent colour */
+#dlpanel input[type="checkbox"], .interface .mainbar .manualinp input[type="checkbox"], .interface .mainbar label > input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 16px; height: 16px; margin: 0 var(--cx-s-2) 0 0; vertical-align: -3px;
+  border: 1px solid var(--cx-line-strong); border-radius: var(--cx-r-chip); background: var(--cx-well); cursor: pointer;
+  transition: background-color var(--cx-motion), border-color var(--cx-motion);
+}
+#dlpanel input[type="checkbox"]:checked, .interface .mainbar .manualinp input[type="checkbox"]:checked, .interface .mainbar label > input[type="checkbox"]:checked {
+  background-color: var(--cx-accent); border-color: var(--cx-accent);
+}
+#dlpanel input[type="checkbox"]:checked::after, .interface .mainbar .manualinp input[type="checkbox"]:checked::after, .interface .mainbar label > input[type="checkbox"]:checked::after {
+  content: ""; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px; border: solid; border-color: var(--cx-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+
+/* fields: one height, one well, the strong line; the time field keeps room for its whole value */
+.interface .mainbar .settingitem .manualinp input[type="time"], .interface .mainbar .settingitem .manualinp input[type="number"],
+.interface .mainbar .settingitem .manualinp input[type="text"], .interface .mainbar .settingitem .manualinp input[type="url"],
+.interface .mainbar .bigsettingitem #downloadurl, #dlpanel .dlsearch, #dlpanel input[type="text"], #lyricshowcase .lyricsearch input, #gotourlslide .opendiv input,
+.interface .mainbar .settingitem .manualinp select, #dlpanel select {
+  height: 28px; box-sizing: border-box; padding: 0 var(--cx-s-2); background: var(--cx-well); color: var(--cx-text);
+  border: 1px solid var(--cx-line-strong); border-radius: var(--cx-r-control); box-shadow: none; outline: none;
+  font: var(--cx-type-body) var(--uifont); transition: border-color var(--cx-motion), box-shadow var(--cx-motion);
+}
+.interface .mainbar .settingitem .manualinp input[type="time"] { width: auto; min-width: 96px; }
+.interface .mainbar .settingitem .manualinp input[type="number"] { width: 96px; }
+.interface .mainbar .settingitem .manualinp input[type="text"], .interface .mainbar .settingitem .manualinp input[type="url"] { width: 220px; }
+.interface .mainbar .settingitem .manualinp input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+.interface .mainbar .settingitem.cleanermute textarea {
+  background: var(--cx-well); color: var(--cx-text); border: 1px solid var(--cx-line-strong); border-radius: var(--cx-r-control); box-shadow: none;
+  font: var(--cx-type-body) var(--cx-font-mono); padding: var(--cx-s-2);
+}
+/* select: the same field, with a drawn chevron instead of the browser's */
+.interface .mainbar .settingitem .manualinp select, #dlpanel select {
+  appearance: none; -webkit-appearance: none; width: 220px; padding-right: var(--cx-s-6); text-align: left; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 15px) 11px, calc(100% - 10px) 11px; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.interface .mainbar .settingitem .manualinp select:hover { border: 1px solid var(--cx-line-strong); border-radius: var(--cx-r-control); background-color: var(--cx-hover); box-shadow: none; }
+.interface .mainbar input::placeholder, .interface .mainbar textarea::placeholder, #dlpanel .dlsearch::placeholder, #cmdbar input::placeholder,
+#lyricshowcase .lyricsearch input::placeholder { color: var(--cx-faint); opacity: 1; }
+/* field focus: the accent as border plus a soft halo (not the outline ring of the other controls) */
+.interface .mainbar .settingitem .manualinp input:focus, .interface .mainbar .bigsettingitem #downloadurl:focus, .interface .mainbar .settingitem.cleanermute textarea:focus,
+#dlpanel .dlsearch:focus, #dlpanel input[type="text"]:focus, #lyricshowcase .lyricsearch input:focus, #gotourlslide .opendiv input:focus,
+.interface .mainbar .settingitem .manualinp select:focus {
+  border-color: var(--cx-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-focus) 28%, transparent); outline: none; color: var(--cx-text);
+}
+#gotourlslide input.invalid, .interface .mainbar .manualinp input.invalid { outline: none; border-color: var(--cx-error); }
+
+/* buttons. Secondary: text on the well with the control radius. Primary: the one filled button of a surface. */
+.interface .mainbar button, .interface .mainbar .btnsbar button, .interface .mainbar .settingitem .lyricsprefnudge button, #dlpanel button,
+#lyricshowcase .lyricbtn, .offlinecard button, #gotourlslide .opendiv button {
+  height: 28px; box-sizing: border-box; padding: 0 var(--cx-s-3); background: var(--cx-well); color: var(--cx-text);
+  border: 0; box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: var(--cx-r-control);
+  font: var(--cx-type-label) var(--uifont); cursor: pointer; transition: background-color var(--cx-motion), box-shadow var(--cx-motion);
+}
+.interface .mainbar button:hover, .interface .mainbar .btnsbar button:hover, .interface .mainbar .settingitem .lyricsprefnudge button:hover, #dlpanel button:hover,
+#lyricshowcase .lyricbtn:hover, .offlinecard button:hover, #gotourlslide .opendiv button:hover {
+  border: 0; border-radius: var(--cx-r-control); background: var(--cx-hover); color: var(--cx-text); box-shadow: inset 0 0 0 1px var(--cx-line-strong);
+}
+.interface .mainbar button:active, #dlpanel button:active, #lyricshowcase .lyricbtn:active, .offlinecard button:active { background: var(--cx-pressed); }
+#dlpanel button.dlprimary, .interface .mainbar .bigsettingitem #downloadbtn, #lyricshowcase .lyricbtn.lyricprimary, #lyricshowcase .lyricmsgactions .lyricbtn,
+#dltoast .dltoastbtn {
+  background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: none; border-radius: var(--cx-r-control);
+}
+#dlpanel button.dlprimary:hover, .interface .mainbar .bigsettingitem #downloadbtn:hover, #lyricshowcase .lyricbtn.lyricprimary:hover, #lyricshowcase .lyricmsgactions .lyricbtn:hover {
+  background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: inset 0 0 0 1px var(--cx-text);
+}
+.interface .mainbar .bigsettingitem #downloadbtn { width: auto; height: 28px; padding: 0 var(--cx-s-3); font: var(--cx-type-label) var(--uifont); }
+.interface .mainbar .bigsettingitem #downloadurl { height: 28px; }
+#dlpanel button.dldanger { color: var(--cx-error); }
+.interface .mainbar button:disabled, #dlpanel button:disabled, #lyricshowcase .lyricbtn:disabled { color: var(--cx-faint); background: transparent; cursor: default; }
+/* a segmented control keeps one outline; stateful chips take the preset's pill radius (a capsule on glass only) */
+#lyricshowcase .lyricgroup { border-radius: var(--cx-r-pill); }
+#lyricshowcase .lyricgroup .lyricbtn { border-radius: var(--cx-r-pill); box-shadow: none; background: transparent; height: 24px; }
+#lyricshowcase .lyricsearch input, #cmdbar input { border-radius: var(--cx-r-control); }
+#dltoast { border-radius: var(--cx-r-pill); }
+/* icon button: Close at a pane's top right */
+.iconbtn {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--cx-r-control);
+  background: transparent; color: var(--cx-muted); cursor: pointer; transition: background-color var(--cx-motion), color var(--cx-motion);
+}
+.iconbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.iconbtn:hover { background: var(--cx-hover); color: var(--cx-text); }
+.iconbtn:active { background: var(--cx-pressed); }
+#prefclose { position: absolute; z-index: 1; top: calc(var(--cx-s-3) + var(--cx-s-3)); right: calc(var(--cx-s-3) + var(--cx-s-4)); }
+
+/* one focus ring for everything that is not a text field */
+.interface .mainbar button:focus-visible, .interface .mainbar select:focus-visible, .interface .mainbar a:focus-visible, .interface .mainbar summary:focus-visible,
+.interface .sidebar a:focus-visible, .interface .mainbar .selectthemes .themeitem:focus-visible, #dlpanel button:focus-visible, #dlpanel input[type="checkbox"]:focus-visible,
+.interface .mainbar input[type="checkbox"]:focus-visible, #lyricshowcase .lyricbtn:focus-visible, #lyricshowcase .lyricline:focus-visible, .offlinecard button:focus-visible,
+.iconbtn:focus-visible, #gotourlslide .opendiv button:focus-visible {
+  outline: 2px solid var(--cx-focus); outline-offset: 2px;
+}
+#cmdbar input:focus-visible { outline: none; }
+
+/* status text: the colour and a word both say it (app.js sets data-status and writes "Warning: ..." itself) */
+.statusnote { margin-top: var(--cx-s-1); }
+.statusnote[hidden] { display: none; }
+[data-status="ok"] { color: var(--cx-ok) !important; }
+[data-status="warn"] { color: var(--cx-warn) !important; }
+[data-status="error"] { color: var(--cx-error) !important; }
+#dlpanel .dlstate.failed { color: var(--cx-error); background: var(--cx-well); }
+#dlpanel .dlstate.done { color: var(--cx-ok); background: var(--cx-well); }
+
+/* ---- 4. preferences ---- */
+.interface .mainbar .settingitem {
+  min-height: 52px; align-items: start; padding: var(--cx-s-3); gap: var(--cx-s-4); border-radius: var(--cx-r-control); box-sizing: border-box;
+}
+.interface .mainbar .settingitem > div.toggle { padding-top: 1px; }
+.interface .mainbar .settingitem > div.manualinp { margin-top: -4px; }
+.interface .mainbar .gapline[data-look-only][hidden], .interface .mainbar .settingitem[hidden] { display: none; }
+.prefgroup { width: var(--cx-pref-width); margin: var(--cx-s-6) 0 var(--cx-s-2); padding: 0 var(--cx-s-3); box-sizing: border-box; text-align: left; }
+.interface .mainbar h4 + section > .prefgroup:first-child { margin-top: var(--cx-s-3); }
+/* the rest of a description, behind "Details" */
+details.prefmore { margin-top: var(--cx-s-1); color: var(--cx-muted); }
+details.prefmore > summary { display: inline-block; list-style: none; cursor: pointer; font: var(--cx-type-caption) var(--uifont); color: var(--cx-accent-ink); border-radius: var(--cx-r-chip); }
+details.prefmore > summary::-webkit-details-marker { display: none; }
+details.prefmore > summary::after { content: " +"; }
+details.prefmore[open] > summary::after { content: " \2212"; }
+details.prefmore > div { margin-top: var(--cx-s-1); }
+
+/* ---- theme picker: groups of cards; each card is a small layout in its preset's own tokens ---- */
+.interface .mainbar .selectthemes { display: block; margin: 0 0 var(--cx-s-4); padding: 0 var(--cx-s-3); }
+.themegroup { font: var(--cx-type-caption) var(--uifont); margin: var(--cx-s-4) 0 var(--cx-s-2); text-align: left; }
+.themerow { display: flex; flex-wrap: wrap; gap: var(--cx-s-3); }
+.interface .mainbar .selectthemes .themeitem {
+  width: calc(25% - 9px); min-width: 150px; padding: var(--cx-s-2); border: 0; border-radius: var(--cx-r-pane); background: transparent;
+  box-shadow: none; box-sizing: border-box; cursor: pointer; transition: background-color var(--cx-motion);
+}
+.interface .mainbar .selectthemes .themeitem:hover { border: 0; background: var(--cx-hover); box-shadow: none; }
+.interface .mainbar .selectthemes .themeitem.active { border: 0; background: var(--cx-selected); box-shadow: none; outline: 2px solid var(--cx-accent); outline-offset: -2px; }
+.interface .mainbar .selectthemes .themeitem h4 { font: var(--cx-type-body) var(--uifont); font-weight: 600; margin: 0; padding: 0; text-align: left; color: var(--cx-text); }
+.interface .mainbar .selectthemes .themeitem h5, .interface .mainbar .selectthemes .themeitem.active h5 { font: var(--cx-type-caption) var(--uifont); color: var(--cx-muted); text-align: left; }
+.interface .mainbar .selectthemes .themeitem .themeinfo { align-items: flex-start; margin: var(--cx-s-2) 0 0; padding: 0 2px; }
+.themeswatch {
+  position: relative; display: flex; height: 84px; overflow: hidden; border: 0; border-radius: var(--cx-r-control); box-shadow: inset 0 0 0 1px var(--cx-line);
+}
+.themeswatch .pvside { flex: none; width: 28%; display: flex; flex-direction: column; gap: 5px; padding: 10px 6px; box-sizing: border-box; border-right: 1px solid transparent; }
+.themeswatch .pvsel { height: 7px; border-radius: var(--pv-radius); }
+.themeswatch .pvitem { height: 3px; width: 72%; margin-left: 2px; opacity: 0.55; border-radius: var(--pv-radius); }
+.themeswatch .pvbody { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; box-sizing: border-box; }
+.themeswatch .pvtitle { font-size: 17px; font-weight: 650; line-height: 1; }
+.themeswatch .pvsub { height: 3px; width: 52%; opacity: 0.7; border-radius: var(--pv-radius); }
+.themeswatch .pvbar { position: relative; margin-top: auto; height: 3px; width: calc(100% - 22px); border-radius: var(--pv-radius); }
+.themeswatch .pvfill { position: absolute; inset: 0 55% 0 0; border-radius: var(--pv-radius); }
+.themeswatch .pvdot { position: absolute; right: 9px; bottom: 6px; width: 12px; height: 12px; border-radius: 50%; }
+.themeswatch[data-look="tty"] .pvdot { border-radius: 0; }
+.themeswatch .themecheck {
+  position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--cx-accent); color: var(--cx-on-accent); font: var(--cx-type-caption) var(--uifont); font-weight: 700;
+}
+.interface .mainbar button.accentdot { height: 26px; box-shadow: inset 0 0 0 1px var(--cx-line); }
+.interface .mainbar button.accentdot:hover { border-radius: 50%; box-shadow: 0 0 0 2px var(--cx-muted); }
+.interface .mainbar button.accentdot.active { box-shadow: 0 0 0 2px var(--cx-glass-solid), 0 0 0 4px var(--cx-text); }
+.interface .mainbar button.accentdot:disabled { opacity: 0.35; background-color: transparent; }
+
+/* ---- command palette: the page steps back; the selected row is a fill with the accent bar, not a second field ---- */
+#cmdbar .cmdbox { width: min(560px, calc(100vw - 2 * var(--cx-s-5))); padding: 0; }
+#cmdbar input { height: 44px; padding: 0 var(--cx-s-4); background: transparent; box-shadow: none; border: 0; border-bottom: 1px solid var(--cx-line); border-radius: 0; font: var(--cx-type-body) var(--uifont); font-size: 15px; }
+#cmdbar ul { max-height: calc(8 * 32px + var(--cx-s-2)); padding: var(--cx-s-1); box-sizing: border-box; }
+#cmdbar li { position: relative; display: flex; align-items: center; min-height: 32px; padding: 0 var(--cx-s-3); box-sizing: border-box; border-radius: var(--cx-r-chip); }
+#cmdbar li.cmdactive { background: var(--cx-selected); color: var(--cx-on-selected); box-shadow: none; }
+#cmdbar li.cmdactive::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; background: var(--cx-accent); }
+#cmdbar .cmdfoot { display: flex; gap: var(--cx-s-4); padding: var(--cx-s-2) var(--cx-s-4); border-top: 1px solid var(--cx-line); font: var(--cx-type-caption) var(--uifont); color: var(--cx-muted); }
+
+/* ---- downloads and lyrics: empty states are one quiet line; the lyrics pane is only as tall as it needs to be ---- */
+#dlpanel .dlnote { padding: var(--cx-s-1) 0; }
+#lyricshowcase .lyriccol .lyricactive { background: transparent; box-shadow: inset 2px 0 0 var(--cx-accent); border-radius: 0; }
+
+/* ---- fallbacks (the pane tints above come after glass.css, so its solid fallbacks are restated) ---- */
+@media (prefers-reduced-transparency: reduce) {
+  .interface .mainbar, #lyricshowcase .lyricpanel, #dlpanel::before { background: var(--cx-glass-solid); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .interface .mainbar, #lyricshowcase .lyricpanel, #dlpanel::before { background: var(--cx-glass-solid); }
+}
+@media (max-width: 900px) {
+  .interface .mainbar .selectthemes .themeitem { width: calc(33.3% - 8px); min-width: 120px; }
+  .interface .mainbar .settingitem .manualinp select, .interface .mainbar .settingitem .manualinp input[type="text"], .interface .mainbar .settingitem .manualinp input[type="url"] { width: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iconbtn, .interface .mainbar .selectthemes .themeitem { transition: none; }
+}

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # manual re-run from the Actions tab
+
+# Read-only token. No secrets are used.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The unit tests are plain Node (node --test test/*.test.js) and never start Electron, so Linux is enough.
+    # The login end-to-end test (npm run test:e2e) opens a real window and stays a local check.
+    # Official Node image instead of setup-node, so the only third-party action is checkout (pinned below).
+    container: node:24-bookworm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install from the lockfile (as the README says; includes the castlabs Electron runtime)
+        run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: npm audit (runtime dependencies; the README promises 0)
+        run: npm audit --omit=dev

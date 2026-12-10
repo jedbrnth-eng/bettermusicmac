@@ -1,0 +1,39 @@
+/* BetterMusicMac Cleaner (inserted into the SoundCloud page). plugins/cleaner.js marks elements; this decides how they look. */
+[data-tunely-hide] {
+  display: none !important;
+}
+
+/* Go+ previews (SoundCloud only serves a 30 s snippet without Go+): dimmed and labelled, full opacity on hover. */
+[data-tunely-dim] {
+  position: relative;
+  opacity: 0.42 !important;
+  filter: grayscale(0.85);
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+[data-tunely-dim]:hover {
+  opacity: 0.9 !important;
+  filter: none;
+}
+[data-tunely-dim]::after {
+  content: "Go+ preview";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font: 600 11px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+
+/* Known upsell blocks are hidden by CSS too, so they never flash before the first pass. */
+html.tunely-clean-upsells .l-product-banners .banner.m-get_heard,
+html.tunely-clean-upsells .firstFansPromotionBanner,
+html.tunely-clean-upsells .sidebarModule.mobileApps,
+html.tunely-clean-upsells .header__upsellWrapper,
+html.tunely-clean-upsells [class*="header__goUpsell"] {
+  display: none !important;
+}

@@ -1,0 +1,6 @@
+/* Aluminium - the brand-book light option: brushed-aluminium greys, Phosphor Deep for signal. Flat colour.
+   Colour tokens: core/themes.js. */
+html body, html body.theme-dark, html body.theme-light {
+  --cx-backdrop: none;
+}
+.image__full, .image__lightOutline, .sc-artwork, .playableTile__artwork, .playableTile__artwork .image__full { border-radius: 6px !important; }

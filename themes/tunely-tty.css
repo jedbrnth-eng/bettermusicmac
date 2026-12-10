@@ -1,0 +1,121 @@
+/* TTY and TTY Amber (text mode). One stylesheet for both: every colour is a --cx-* token from core/themes.js, and the
+   shared rules are in tunely-base.css. A text-mode application that plays music: one monospace face, square corners,
+   1px rules, inverse video for what is selected or switched on, the soft phosphor for reading and the bright one only
+   for state. No glow, no bloom, no blur, nothing animated. The scanline texture is not here: the app's own window
+   draws it over everything (app/lib/css/looks.css), so this page carries nothing that could sit on its controls.
+   Cover art stays in full colour everywhere (the one-colour treatment of the design is not built).
+   Injected CSS over SoundCloud's own markup: a class they rename simply stops being restyled. */
+html body, html body.theme-dark, html body.theme-light {
+  --cx-backdrop: none;
+  --button-secondary-background-color: transparent !important;
+  --button-secondary-active-background-color: transparent !important;
+  --button-secondary-selected-background-color: transparent !important;
+  --button-primary-background-color: var(--cx-accent) !important;
+  --button-primary-active-background-color: var(--cx-accent) !important;
+  --button-primary-font-color: var(--cx-on-accent) !important;
+  --button-primary-active-font-color: var(--cx-on-accent) !important;
+  --input-default-background-color: transparent !important;
+  --input-focused-background-color: transparent !important;
+  --input-placeholder-background-color: transparent !important;
+  --input-placeholder-font-color: var(--cx-faint) !important;
+  --tag-default-background-color: transparent !important;
+  --tag-selected-background-color: var(--cx-accent) !important;
+  --tag-selected-font-color: var(--cx-on-accent) !important;
+  --checkbox-default-border-color: var(--cx-line-strong) !important;
+  --toggle-off-body-color: var(--cx-line-strong) !important;
+  --toggle-off-handle-color: var(--cx-text) !important;
+}
+.custombg { display: none !important; }
+
+/* one monospace face on the whole page, no ligatures, slashed zeros, numbers in columns */
+html body, html body *:not(svg):not(svg *) { font-family: var(--cx-font-mono) !important; font-variant-ligatures: none !important; letter-spacing: 0 !important; }
+html body { font-variant-numeric: slashed-zero tabular-nums; }
+/* square corners everywhere; the play disc of the track header is the one round thing */
+html body *:not(.sc-button-play):not(.playControls__play) { border-radius: 0 !important; }
+html body *, html body *::before, html body *::after { transition: none !important; text-shadow: none !important; }
+::selection { background: var(--cx-accent); color: var(--cx-on-accent); }
+
+/* ---- the two bars: flush, on the page colour, a 1px rule ---- */
+#app > header, header.header {
+  background: var(--cx-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none !important; border-bottom: 1px solid var(--cx-line) !important;
+}
+.headerSearch__input { height: 28px !important; background: transparent !important; border: 1px solid var(--cx-line-strong) !important; box-shadow: none !important; caret-color: var(--cx-accent); }
+.headerSearch__input::placeholder { text-transform: lowercase; }
+.headerSearch__input:focus { border-color: var(--cx-accent) !important; box-shadow: none !important; }
+.playControls__inner, .playControls > section {
+  background: var(--cx-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none !important; border-top: 1px solid var(--cx-line) !important;
+}
+/* position: a 2px rule */
+.playbackTimeline__progressBackground { background-color: var(--cx-line) !important; }
+.playbackTimeline__progressBackground, .playbackTimeline__progressBar { height: 2px !important; }
+.playbackTimeline__progressHandle { border-radius: 0 !important; }
+/* transport: plain glyphs, no disc; playing is shown by the accent */
+.playControls__play, .playControls__play.playing { background-color: transparent !important; border-color: transparent !important; color: var(--cx-text) !important; }
+.playControls__play.playing { color: var(--cx-accent) !important; }
+.playControls__play svg { color: currentColor !important; fill: currentColor; }
+.playControls__elements .playControls__control:not(.playControls__play), .playControls .sc-button-icon { color: var(--cx-muted) !important; }
+.playControls__elements .playControls__control:not(.playControls__play):hover, .playControls .sc-button-icon:hover { color: var(--cx-text) !important; }
+.playbackSoundBadge__titleLink, .playbackSoundBadge__titleLink span { color: var(--cx-text) !important; }
+.playbackSoundBadge__lightLink { color: var(--cx-muted) !important; }
+/* sections of the bar are divided by rules */
+.playControls__elements > .playControls__timeline { border-left: 1px solid var(--cx-line); border-right: 1px solid var(--cx-line); padding: 0 var(--cx-s-3); }
+/* chips are bracketed text: [lyrics] [fx] [rave] [1x]; the open one is inverse video */
+#tunely-fx-chip, #tunely-rave-chip, #tunely-pp-chip, .playControls__lyricbtn {
+  border: 0 !important; background: transparent !important; padding: 0 var(--cx-s-1) !important; text-transform: lowercase; color: var(--cx-text) !important;
+}
+#tunely-fx-chip::before, #tunely-rave-chip::before, #tunely-pp-chip::before, .playControls__lyricbtn::before { content: "["; color: var(--cx-muted); }
+#tunely-fx-chip::after, #tunely-rave-chip::after, #tunely-pp-chip::after, .playControls__lyricbtn::after { content: "]"; color: var(--cx-muted); }
+#tunely-fx-chip:hover, #tunely-rave-chip:hover, #tunely-pp-chip:hover, .playControls__lyricbtn:hover { background: var(--cx-hover) !important; border: 0 !important; }
+.playControls__lyricbtn { gap: 0 !important; }
+.playControls__lyricbtn.tunely-lyrics-open, #tunely-fx-chip[aria-pressed="true"], #tunely-rave-chip[aria-pressed="true"], #tunely-pp-chip[aria-pressed="true"] {
+  background: var(--cx-accent) !important; color: var(--cx-on-accent) !important;
+}
+.playControls__lyricbtn.tunely-lyrics-open::before, .playControls__lyricbtn.tunely-lyrics-open::after { color: var(--cx-on-accent); }
+/* the word is the button; where the bar is too narrow for the word (tunely-base.css hides it) the icon stays */
+@media (min-width: 1181px) { .playControls__lyricbtn svg { display: none !important; } }
+.tunely-bpm { background: transparent !important; box-shadow: none !important; text-transform: lowercase !important; }
+.playControls .tunely-chapters__chip::before { text-transform: lowercase; }
+
+/* ---- the page ---- */
+#app .l-container.l-content, #app .l-content { background-color: var(--cx-bg) !important; }
+/* track header: on the page colour; the play disc is flat accent; the tag is plain text */
+.l-listen-hero, .fullHero { border-bottom: 1px solid var(--cx-line); }
+.fullHero .backgroundGradient__buffer, .fullHero .backgroundGradient__imageOverlay { visibility: hidden !important; }
+.fullHero .sc-tag { background-color: transparent !important; padding: 0 !important; color: var(--cx-hero-muted) !important; }
+.fullHero .soundTitle__username, .fullHero .soundTitle__username a { font-weight: 400 !important; }
+.sc-button-play, .sc-button-play.sc-button-pause { box-shadow: none !important; }
+/* resting content: outlined boxes, no fill */
+.sidebarModule, .infoStats { background: transparent !important; }
+.listenLogin, .commentForm__input, .commentForm__submitButton { background-color: transparent !important; border: 1px solid var(--cx-line-strong) !important; box-shadow: none !important; }
+.commentForm__input::placeholder { color: var(--cx-faint) !important; }
+.sc-button-secondary, .sc-button-tertiary { box-shadow: inset 0 0 0 1px var(--cx-line-strong); }
+.sc-button-secondary:hover, .sc-button-tertiary:hover { background-color: var(--cx-hover) !important; }
+.sc-button-cta, .sc-button-primary { font-weight: 700 !important; }
+.playableTile:hover .playableTile__artwork { transform: none; }
+/* the section titles of SoundCloud's side column, in our lowercase */
+.sidebarHeader__title, .sidebarHeader__actualTitle, .sidebarHeader__more { text-transform: lowercase !important; }
+
+/* ---- floating layers: a panel with the accent as its 1px edge, no shadow ---- */
+.dropdownMenu, .moreActions, .linkMenu, .headerMenu__list, .profileMenu, .shortcutList, .queue,
+.volume__sliderWrapper, .playbackSoundBadge__actionsMenu, .searchAutocomplete, .dropbar__content, .modal__modal,
+#tunely-pp-pop, #tunely-pp-toast, #tunely-fx-pop {
+  background: var(--cx-panel) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 0 0 1px var(--cx-accent) !important;
+}
+.modal.auth-modal .modal__modal { background: transparent !important; box-shadow: none !important; }
+.modal.showBackground, .modal.modalWhiteout.showBackground { background: var(--cx-scrim) !important; }
+/* inverse video for the row under the pointer in a menu */
+.moreActions__button:hover, .linkMenu__item:hover, .headerMenu__link:hover, .profileMenu__item a:hover, .searchAutocomplete__item:hover, .queueItemView.m-active {
+  background: var(--cx-accent) !important; color: var(--cx-on-accent) !important;
+}
+
+/* scrollbars: a thin square thumb */
+::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar { width: 8px; height: 6px; }
+::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: var(--cx-line) !important; border: 0 !important; }
+::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover { background: var(--cx-muted) !important; border: 0 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .playableTile__artwork { transition: none; }
+}

@@ -1,0 +1,7 @@
+node_modules
+out/
+result
+dist/
+cookies.json
+.DS_Store
+.idea/

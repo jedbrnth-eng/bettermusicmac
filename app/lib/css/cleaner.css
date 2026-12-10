@@ -1,0 +1,30 @@
+/* BetterMusicMac Cleaner settings panel (app/lib/js/cleaner-panel.js). */
+#ctxmuteartist[hidden] {
+  display: none !important;
+}
+.interface .mainbar .cleanercount {
+  width: min(70%, 860px);
+  padding: 10px 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+.interface .mainbar .settingitem.cleanermute {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.interface .mainbar .settingitem.cleanermute textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 110px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.interface .mainbar .settingitem.cleanermute textarea:focus {
+  outline: 2px solid var(--cx-accent);
+}

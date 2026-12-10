@@ -1,0 +1,360 @@
+/* BetterMusicMac shared base for every BetterMusicMac preset. Colours come from core/themes.js: the shell injects one rule with the
+   resolved --cx-* custom properties (themeVarsCss) in front of this file, so nothing here names a colour token value.
+   SoundCloud's own theme is driven by CSS variables, so those are overridden first and hard-coded bits patched after.
+
+   Glass recipe (header, player bar, menus, popovers): tint + backdrop blur/saturation, a 0.5px edge line, a lit rim
+   top-left with a weaker reflection bottom-right, and a soft drop shadow. Values and the rim model are adapted from
+   Glisse (MIT, Copyright (c) 2026 Kelvin Zhang, github.com/0kzh/glisse), ported to plain CSS. The flat presets use the
+   same rules with a nearly opaque tint and no rim, so there is one code path. Fallbacks are at the end of the file. */
+
+html body, html body.theme-dark, html body.theme-light {
+  /* SoundCloud's palette (the same names exist for its dark and light page), pointed at the preset's tokens. Its
+     "light"/"dark"/"white"/"black" constants (text on artwork and overlays) are left alone. */
+  --surface-color: var(--cx-bg) !important;
+  --surface-rgb: var(--cx-bg-rgb) !important;
+  --background-surface-color: var(--cx-bg) !important;
+  --background-highlight-color: var(--cx-raise) !important;
+  --highlight-color: var(--cx-raise) !important;
+  --highlight-rgb: var(--cx-raise-rgb) !important;
+  --primary-color: var(--cx-text) !important;
+  --primary-rgb: var(--cx-text-rgb) !important;
+  --font-primary-color: var(--cx-text) !important;
+  --secondary-color: var(--cx-muted) !important;
+  --secondary-rgb: var(--cx-muted-rgb) !important;
+  --font-secondary-color: var(--cx-muted) !important;
+  --link-color: var(--cx-accent-ink) !important;
+  --font-link-color: var(--cx-accent-ink) !important;
+  --link-standard-color: var(--cx-accent-ink) !important;
+  --link-standard-hover-color: var(--cx-accent-ink) !important;
+  --link-standard-active-color: var(--cx-accent-ink) !important;
+  --link-primary-color: var(--cx-text) !important;
+  --link-primary-hover-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --link-primary-active-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --link-secondary-color: var(--cx-muted) !important;
+  --link-secondary-hover-color: var(--cx-text) !important;
+  --link-secondary-active-color: var(--cx-text) !important;
+  --special-color: var(--cx-accent) !important;
+  --special-rgb: var(--cx-accent-rgb) !important;
+  --font-special-color: var(--cx-accent-ink) !important;
+  --imageBorder-color: var(--cx-line) !important;
+  --overlay-color: color-mix(in srgb, var(--cx-text) 40%, transparent) !important;
+  --overlay-default-color: color-mix(in srgb, var(--cx-text) 40%, transparent) !important;
+  /* buttons: primary = inverted, secondary = raised, tertiary = flat, special = accent */
+  --button-primary-background-color: var(--cx-text) !important;
+  --button-primary-active-background-color: var(--cx-text) !important;
+  --button-primary-disabled-background-color: var(--cx-text) !important;
+  --button-primary-loading-background-color: var(--cx-text) !important;
+  --button-primary-font-color: var(--cx-bg) !important;
+  --button-primary-active-font-color: var(--cx-bg) !important;
+  --button-primary-disabled-font-color: var(--cx-bg) !important;
+  --button-primary-loading-icon-color: var(--cx-bg) !important;
+  --button-primary-hover-font-color: color-mix(in srgb, var(--cx-bg) 70%, transparent) !important;
+  --button-primary-loading-font-color: color-mix(in srgb, var(--cx-bg) 70%, transparent) !important;
+  --button-primary-selected-background-color: var(--cx-raise) !important;
+  --button-primary-selected-active-background-color: var(--cx-raise) !important;
+  --button-primary-selected-font-color: var(--cx-text) !important;
+  --button-primary-selected-active-font-color: var(--cx-text) !important;
+  --button-primary-selected-hover-font-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --button-secondary-background-color: var(--cx-raise) !important;
+  --button-secondary-active-background-color: var(--cx-raise) !important;
+  --button-secondary-disabled-background-color: var(--cx-raise) !important;
+  --button-secondary-loading-background-color: var(--cx-raise) !important;
+  --button-secondary-selected-background-color: var(--cx-raise) !important;
+  --button-secondary-selected-active-background-color: var(--cx-raise) !important;
+  --button-secondary-font-color: var(--cx-text) !important;
+  --button-secondary-active-font-color: var(--cx-text) !important;
+  --button-secondary-disabled-font-color: var(--cx-text) !important;
+  --button-secondary-loading-icon-color: var(--cx-text) !important;
+  --button-secondary-hover-font-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --button-secondary-loading-font-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --button-secondary-selected-font-color: var(--cx-accent-ink) !important;
+  --button-secondary-selected-active-font-color: var(--cx-accent-ink) !important;
+  --button-secondary-selected-hover-font-color: var(--cx-accent-ink) !important;
+  --button-tertiary-background-color: transparent !important;
+  --button-tertiary-active-background-color: transparent !important;
+  --button-tertiary-disabled-background-color: transparent !important;
+  --button-tertiary-loading-background-color: transparent !important;
+  --button-tertiary-selected-background-color: transparent !important;
+  --button-tertiary-selected-active-background-color: transparent !important;
+  --button-tertiary-font-color: var(--cx-text) !important;
+  --button-tertiary-active-font-color: var(--cx-text) !important;
+  --button-tertiary-disabled-font-color: var(--cx-text) !important;
+  --button-tertiary-loading-icon-color: var(--cx-text) !important;
+  --button-tertiary-hover-font-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --button-tertiary-loading-font-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --button-tertiary-selected-font-color: var(--cx-accent-ink) !important;
+  --button-tertiary-selected-active-font-color: var(--cx-accent-ink) !important;
+  --button-tertiary-selected-hover-font-color: var(--cx-accent-ink) !important;
+  --button-special-background-color: var(--cx-accent) !important;
+  --button-special-font-color: var(--cx-on-accent) !important;
+  /* fields, tags, checkboxes, toggles */
+  --input-default-background-color: var(--cx-raise) !important;
+  --input-focused-background-color: var(--cx-raise) !important;
+  --input-invalid-background-color: var(--cx-raise) !important;
+  --input-placeholder-background-color: var(--cx-raise) !important;
+  --input-default-font-color: var(--cx-text) !important;
+  --input-focused-font-color: var(--cx-text) !important;
+  --input-disabled-font-color: var(--cx-text) !important;
+  --input-placeholder-font-color: var(--cx-muted) !important;
+  --input-focused-border-color: var(--cx-muted) !important;
+  --tag-default-background-color: var(--cx-raise) !important;
+  --tag-default-font-color: var(--cx-text) !important;
+  --tag-default-font-hover-color: color-mix(in srgb, var(--cx-text) 70%, transparent) !important;
+  --tag-selected-background-color: var(--cx-text) !important;
+  --tag-selected-font-color: var(--cx-bg) !important;
+  --checkbox-checked-background-color: var(--cx-accent) !important;
+  --checkbox-checked-border-color: var(--cx-accent) !important;
+  --checkbox-default-border-color: var(--cx-muted) !important;
+  --toggle-on-body-color: var(--cx-accent) !important;
+  --toggle-on-body-hover-color: var(--cx-accent) !important;
+  --toggle-off-body-color: var(--cx-muted) !important;
+  --toggle-off-body-hover-color: var(--cx-muted) !important;
+  --toggle-off-handle-color: var(--cx-bg) !important;
+  --toggle-on-handle-color: var(--cx-on-accent) !important;
+  --cx-glass-shadow: inset 0 0 0 0.5px var(--cx-edge), inset 1px 1px 0 var(--cx-rim), inset -1px -1px 0 var(--cx-rim-low);
+}
+
+html, body, #app { background: var(--cx-bg) !important; color: var(--cx-text) !important; }
+/* type: the preset's own font stack on the whole page; SoundCloud's sizes stay, except the track title (below) */
+html body, html body button, html body input, html body select, html body textarea { font-family: var(--cx-font-ui) !important; }
+html { -webkit-font-smoothing: antialiased; }
+html { accent-color: var(--cx-accent); }
+body { background-image: var(--cx-backdrop, none) !important; background-attachment: fixed !important; }
+::selection { background: color-mix(in srgb, var(--cx-accent) 45%, transparent); }
+
+/* ---- chrome: header and player bar are the two always-on glass surfaces ---- */
+#app > header, header.header {
+  background: var(--cx-glass) !important;
+  -webkit-backdrop-filter: var(--cx-glass-filter);
+  backdrop-filter: var(--cx-glass-filter);
+  border-bottom: 0 !important;
+  box-shadow: inset 0 -0.5px 0 var(--cx-line), inset 0 -1px 0 var(--cx-rim-low), 0 6px 24px -12px var(--cx-shadow);
+}
+.header__navMenu li .header__navMenuItem.active,
+.header__navMenu li.active .header__navMenuItem { border-bottom-color: var(--cx-accent) !important; }
+.headerSearch__input {
+  background: var(--cx-well) !important;
+  border: 1px solid var(--cx-line) !important;
+  border-radius: var(--cx-r-pill) !important;
+  color: var(--cx-text) !important;
+}
+.headerSearch__input::placeholder { color: var(--cx-muted) !important; opacity: 1; }
+.headerSearch__input::placeholder { color: var(--cx-faint) !important; }
+.headerSearch__input:focus { border-color: var(--cx-focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-focus) 28%, transparent) !important; }
+
+/* One glass layer for the bar: the nested wrappers stay clear so the tint is not stacked. */
+.playControls, .playControls__bg, .playControls__wrapper { background: transparent !important; border: 0 !important; }
+.playControls__inner, .playControls > section {
+  background: var(--cx-glass) !important;
+  -webkit-backdrop-filter: var(--cx-glass-filter);
+  backdrop-filter: var(--cx-glass-filter);
+  border: 0 !important;
+  box-shadow: inset 0 0.5px 0 var(--cx-line), inset 0 1px 0 var(--cx-rim), 0 -6px 24px -12px var(--cx-shadow);
+}
+
+/* progress / volume show position; active states show the accent */
+.playbackTimeline__progressBar, .playbackTimeline__progressBackground + div,
+.playbackTimeline__progressWrapper .sc-progress-bar__fill, .playbackTimeline__progressHandle { background-color: var(--cx-progress) !important; }
+.playbackTimeline__progressHandle { border-color: var(--cx-progress) !important; }
+.playbackTimeline__timePassed, .playbackTimeline__timePassed span, .playbackTimeline__duration, .playbackTimeline__duration span {
+  color: var(--cx-muted) !important; font-variant-numeric: tabular-nums;
+}
+.playbackTimeline__progressBackground { background-color: color-mix(in srgb, var(--cx-text) 22%, transparent) !important; }
+.volume__sliderProgress, .volume__sliderHandle { background-color: var(--cx-accent) !important; }
+.sc-button-cta, .sc-button-primary, .sc-button-play, .sc-button-play.sc-button-pause {
+  background-color: var(--cx-accent) !important; border-color: var(--cx-accent) !important; color: var(--cx-on-accent) !important;
+}
+.sc-button-cta svg, .sc-button-primary svg, .sc-button-play svg { color: var(--cx-on-accent) !important; fill: currentColor; }
+.sc-button-like.sc-button-active, .sc-button-repost.sc-button-active, .sc-button-active.sc-button-icon,
+.playControls .sc-button-active, .playbackSoundBadge__like.sc-button-active { color: var(--cx-accent-ink) !important; }
+a:hover, .soundTitle__title:hover, .playbackSoundBadge__titleLink:hover { color: var(--cx-accent-ink); }
+
+/* ---- floating surfaces: menus, popovers, the queue ---- */
+.dropdownMenu, .moreActions, .linkMenu, .headerMenu__list, .profileMenu, .shortcutList, .queue,
+.volume__sliderWrapper, .playbackSoundBadge__actionsMenu, .searchAutocomplete, .dropbar__content {
+  background: var(--cx-glass-strong) !important;
+  -webkit-backdrop-filter: var(--cx-glass-filter);
+  backdrop-filter: var(--cx-glass-filter);
+  border: 0 !important;
+  border-radius: var(--cx-radius) !important;
+  box-shadow: var(--cx-glass-shadow), 0 16px 44px var(--cx-shadow) !important;
+  color: var(--cx-text) !important;
+}
+.volume__sliderWrapper { border-radius: var(--cx-r-control) !important; }
+.queue__panel, .queue__itemsContainer, .queue__itemWrapper, .queueItemView, .queue__title { background: transparent !important; }
+.moreActions__button, .linkMenu__item, .headerMenu__link, .profileMenu__item a, .searchAutocomplete__item { color: var(--cx-text) !important; }
+.moreActions__button:hover, .linkMenu__item:hover, .headerMenu__link:hover, .profileMenu__item a:hover,
+.searchAutocomplete__item:hover, .queueItemView:hover, .queueItemView.m-active { background: var(--cx-hover) !important; }
+
+/* dialogs. The scrim is a wash of the page colour; SoundCloud's default is a grey "whiteout". */
+.modal.showBackground, .modal.modalWhiteout.showBackground { background: color-mix(in srgb, var(--cx-bg) 60%, transparent) !important; }
+.modal__modal {
+  background: var(--cx-glass-strong) !important;
+  border-radius: calc(var(--cx-radius) + 6px) !important;
+  box-shadow: var(--cx-glass-shadow), 0 24px 70px var(--cx-shadow) !important;
+  color: var(--cx-text) !important;
+}
+/* the sign-in sheet is an embedded SoundCloud frame that draws its own card: its wrapper (a white slab by default)
+   only has to disappear */
+.modal.auth-modal .modal__modal { background: transparent !important; box-shadow: none !important; }
+.modal__content, .webAuthContainer, .webAuthContainer iframe { background: transparent !important; }
+.webAuthContainer iframe { border-radius: 24px; }
+
+/* ---- surfaces and imagery in the page ---- */
+.sidebarModule, .infoStats, .modular-home-mixed-selection, .sc-border-light { border-color: var(--cx-line) !important; }
+/* resting content (cards, the comment form, the sign-in box): a wash with a 1px line. No rim and no shadow: those
+   belong to what floats (the two bars, menus, popovers) */
+.sidebarModule, .infoStats { background: var(--cx-well) !important; border: 1px solid var(--cx-line) !important; border-radius: var(--cx-r-pane) !important; box-shadow: none !important; }
+/* one radius per kind, from the preset: cover art, fields and buttons */
+.image__full, .image__lightOutline, .sc-artwork, .playableTile__artwork, .playableTile__artwork .image__full { border-radius: var(--cx-r-art) !important; }
+.playableTile__artwork { transition: transform var(--cx-dur) var(--cx-ease); }
+.playableTile:hover .playableTile__artwork { transform: translateY(-2px); }
+input, textarea, select { border-radius: var(--cx-r-control) !important; }
+.sc-button-secondary:not(.sc-button-icon):not([class*="rounded"]), .sc-button-tertiary, .commentForm__submitButton, .listenLogin { border-radius: var(--cx-r-control) !important; }
+.listenEngagement .sc-button-secondary, .soundActions .sc-button-secondary { border-radius: var(--cx-r-control) !important; }
+/* counts line up */
+.sc-ministats, .soundStats, .commentItem__createdAt, .playableTile__playCount { font-variant-numeric: tabular-nums; }
+hr, .sc-border-light-top, .sc-border-light-bottom { border-color: var(--cx-line) !important; }
+
+/* soft scrollbars (the SoundCloud view scrolls inside a webview) */
+::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar { width: 10px; height: 10px; background: transparent !important; }
+::-webkit-scrollbar-track, html::-webkit-scrollbar-track, body::-webkit-scrollbar-track { background: transparent !important; }
+::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--cx-text) 18%, transparent) !important; border-radius: 10px; border: 2px solid transparent; background-clip: content-box !important; }
+::-webkit-scrollbar-thumb:hover, html::-webkit-scrollbar-thumb:hover, body::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--cx-accent) 70%, transparent) !important; background-clip: content-box !important; border: 2px solid transparent; }
+
+/* BetterMusicMac buttons injected by SCI.js use the accent */
+.playControls__pluginbtn svg, .playControls__themebtn svg, .playControls__lyricbtn svg, .playControls__showcasebtn svg { fill: var(--cx-text); }
+.playControls__pluginbtn:hover svg, .playControls__themebtn:hover svg, .playControls__lyricbtn:hover svg, .playControls__showcasebtn:hover svg { fill: var(--cx-accent); }
+
+/* ==== lyrics button ==== */
+/* A labelled pill, not a bare icon: the word makes it findable, the filled state shows the lyrics view is open. */
+.playControls__lyricbtn {
+  width: auto !important; height: 24px !important; flex: none; box-sizing: border-box; gap: 4px; padding: 0 9px 0 6px; margin: 0 6px;
+  border-radius: var(--cx-r-pill); border: 1px solid var(--cx-line); background: var(--cx-well); color: var(--cx-text);
+  font: var(--cx-type-label) var(--cx-font-ui); white-space: nowrap; user-select: none;
+}
+.playControls__lyricbtn svg { width: 15px !important; height: 15px !important; flex: none; fill: currentColor !important; }
+.playControls__lyricbtn .playControls__lyriclabel { color: inherit; }
+.playControls__lyricbtn:hover { border-color: var(--cx-accent); background: var(--cx-hover); }
+.playControls__lyricbtn:hover svg { fill: currentColor !important; }
+.playControls__lyricbtn:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+/* open = an inverse pill (text colour as fill): the FX and Rave chips next to it already use the accent fill */
+.playControls__lyricbtn.tunely-lyrics-open { background: var(--cx-text); border-color: var(--cx-text); color: var(--cx-bg); }
+.playControls__lyricbtn.tunely-lyrics-off { border-style: dashed; }
+.playControls__lyricbtn.tunely-lyrics-off:not(.tunely-lyrics-open) { color: var(--cx-muted); }
+/* narrow windows: the icon alone (still a button with a title), so the bar never clips */
+@media (max-width: 1180px) {
+  .playControls__lyricbtn { padding: 0 6px; }
+  .playControls__lyricbtn .playControls__lyriclabel { display: none; }
+}
+@media (max-width: 900px) { .playControls__lyricbtn { margin: 0 2px; } }
+/* ==== end lyrics button ==== */
+
+/* ---- BetterMusicMac's player-bar HUD (plugins set their own neutral colours; the preset re-skins them here) ---- */
+#tunely-pp-chip { border-color: var(--cx-line) !important; background: var(--cx-well) !important; color: var(--cx-text) !important; }
+#tunely-pp-chip:hover { border-color: var(--cx-accent) !important; }
+#tunely-pp-pop, #tunely-pp-toast, #tunely-fx-pop {
+  background: var(--cx-glass-strong) !important;
+  -webkit-backdrop-filter: var(--cx-glass-filter);
+  backdrop-filter: var(--cx-glass-filter);
+  color: var(--cx-text) !important;
+  border-radius: var(--cx-radius) !important;
+  box-shadow: var(--cx-glass-shadow), 0 16px 44px var(--cx-shadow) !important;
+}
+#tunely-fx-pop { border: 0 !important; }
+#tunely-pp-pop button, #tunely-pp-toast button { color: var(--cx-text) !important; border-color: var(--cx-line) !important; background: var(--cx-well) !important; }
+#tunely-pp-pop button:hover, #tunely-pp-toast button:hover { background: var(--cx-hover) !important; }
+#tunely-pp-pop .pp-on { border-color: var(--cx-accent) !important; background: color-mix(in srgb, var(--cx-accent) 28%, transparent) !important; }
+#tunely-pp-pop .pp-val { color: var(--cx-muted) !important; }
+.tunely-bpm {
+  color: var(--cx-muted) !important; font-variant-numeric: tabular-nums !important;
+  background: var(--cx-glass-strong) !important;
+  box-shadow: inset 0 0 0 0.5px var(--cx-edge);
+  border-radius: var(--cx-r-chip) !important;
+}
+
+/* ambient cover-art backdrop (custombg plugin): the veil is what page text sits on, so it comes from the tokens too */
+.custombg { filter: none !important; }
+.custombg .bgblurrer {
+  background-color: var(--cx-veil) !important;
+  -webkit-backdrop-filter: var(--cx-veil-filter);
+  backdrop-filter: var(--cx-veil-filter);
+}
+
+/* ---- track header ----
+   SoundCloud paints the header's text and its waveform white, over a gradient it takes from the cover. On a pale cover
+   that is white on near-white. A scrim from the tokens (core/themes.js heroFor) sits between the gradient and the text,
+   and the text takes the hero colours: 4.5:1 whatever the cover (test/glass-css.test.js). The scrim follows the
+   preset: dark under white text on the dark presets, light under dark text on the light ones, a clear pane on glass.
+   The waveform canvases follow through a colour filter (core/waveform-tint.js), sent with the tokens */
+.fullHero .backgroundGradient::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: var(--cx-hero-scrim);
+}
+.fullHero__info, .fullHero__uploadTime, .fullHero__uploadTime * { color: var(--cx-hero-muted) !important; }
+.fullHero .soundTitle__title, .fullHero .soundTitle__title span { color: var(--cx-hero-text) !important; }
+.fullHero .soundTitle__username, .fullHero .soundTitle__username a { color: var(--cx-hero-muted) !important; }
+.fullHero .soundTitle__title { font: var(--cx-type-display) var(--cx-font-ui) !important; letter-spacing: var(--cx-tracking-display) !important; text-wrap: balance; }
+.fullHero__uploadTime, .fullHero .playbackTimeline__duration, .fullHero .waveform__layer .timeIndicator { font-variant-numeric: tabular-nums; }
+/* the title and artist sat on black slabs so they could be read on any cover; on the scrim they are plain text */
+.fullHero [class*="g-type-shrinkwrap"], .fullHero [class*="g-type-shrinkwrap"] *, .fullHero [class*="g-type-shrinkwrap"]::before { background-color: transparent !important; box-shadow: none !important; }
+.fullHero .sc-tag { color: var(--cx-hero-text) !important; background-color: color-mix(in srgb, var(--cx-hero-text) 16%, transparent) !important; }
+.fullHero .playbackTimeline__duration, .fullHero .waveform__layer .timeIndicator { color: var(--cx-hero-text); }
+
+/* ---- BetterMusicMac's player-bar chips and the Rave overlay's chrome (the plugins set neutral inline colours) ---- */
+#tunely-fx-chip, #tunely-rave-chip, #tunely-pp-chip {
+  height: 24px !important; box-sizing: border-box !important; padding: 0 var(--cx-s-3) !important; border-radius: var(--cx-r-pill) !important;
+  border: 1px solid var(--cx-line) !important; background: var(--cx-well) !important; color: var(--cx-text) !important;
+  font: var(--cx-type-label) var(--cx-font-ui) !important;
+}
+#tunely-fx-chip:hover, #tunely-rave-chip:hover, #tunely-pp-chip:hover { border-color: var(--cx-accent) !important; background: var(--cx-hover) !important; }
+#tunely-fx-chip:focus-visible, #tunely-rave-chip:focus-visible, #tunely-pp-chip:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.tunely-dl-btn { background: var(--cx-accent) !important; color: var(--cx-on-accent) !important; }
+/* Rave overlay: the visuals fill the window; its few controls are glass pills over them. The overlay is always dark,
+   whatever the preset, so they take the overlay colours (dark scrim, white text) instead of the preset's glass */
+#tunely-rave-close, #tunely-rave-popout, #tunely-rave-ravelive, #tunely-rave-note, #tunely-rave-hint, #tunely-rave-bubbles-note {
+  background: var(--cx-overlay-scrim) !important;
+  -webkit-backdrop-filter: var(--cx-glass-filter) !important;
+  backdrop-filter: var(--cx-glass-filter) !important;
+  border: 0 !important; border-radius: var(--cx-r-pill) !important;
+  box-shadow: var(--cx-glass-shadow), 0 8px 24px var(--cx-shadow) !important;
+  color: var(--cx-overlay-text) !important; text-shadow: none !important;
+  font: var(--cx-type-label) var(--cx-font-ui) !important;
+  padding: var(--cx-s-2) var(--cx-s-4) !important;
+}
+#tunely-rave-hint, #tunely-rave-bubbles-note { color: var(--cx-overlay-muted) !important; }
+#tunely-rave-close { width: 16px; text-align: center; padding: var(--cx-s-2) var(--cx-s-3) !important; }
+/* hover: a ring, not a lighter surface (white text over a lightened scrim on bright visuals dropped under 4.5:1) */
+#tunely-rave-close:hover, #tunely-rave-popout:hover, #tunely-rave-ravelive:hover { box-shadow: inset 0 0 0 1.5px var(--cx-overlay-text), 0 8px 24px var(--cx-shadow) !important; }
+#tunely-rave-close:focus-visible, #tunely-rave-popout:focus-visible, #tunely-rave-ravelive:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+.tunely-rave-cover { border-radius: var(--cx-r-chip) !important; }
+
+/* ---- fallbacks ---- */
+/* Reduce Transparency: every glass surface becomes its solid colour, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  #tunely-rave-close, #tunely-rave-popout, #tunely-rave-ravelive, #tunely-rave-note, #tunely-rave-hint, #tunely-rave-bubbles-note {
+    /* the labels stay white (the overlay is dark on every preset), so the solid is the overlay's own dark colour, not
+       the preset's surface; the blur above is !important, so turning it off has to be as well */
+    background: var(--cx-overlay-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    box-shadow: 0 0 0 1px var(--cx-overlay-muted) !important;
+  }
+  #app > header, header.header, .playControls__inner, .playControls > section { background: var(--cx-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dropdownMenu, .moreActions, .linkMenu, .headerMenu__list, .profileMenu, .shortcutList, .queue, .volume__sliderWrapper,
+  .playbackSoundBadge__actionsMenu, .searchAutocomplete, .dropbar__content, .modal__modal, #tunely-pp-pop, #tunely-pp-toast, #tunely-fx-pop, .tunely-bpm {
+    background: var(--cx-glass-solid) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .custombg { display: none !important; }
+}
+/* No backdrop-filter support: the tint alone would let the page show through sharp, so go solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #app > header, header.header, .playControls__inner, .playControls > section { background: var(--cx-bg) !important; }
+  .dropdownMenu, .moreActions, .linkMenu, .headerMenu__list, .profileMenu, .shortcutList, .queue, .volume__sliderWrapper,
+  .playbackSoundBadge__actionsMenu, .searchAutocomplete, .dropbar__content, .modal__modal, #tunely-pp-pop, #tunely-pp-toast, #tunely-fx-pop, .tunely-bpm {
+    background: var(--cx-glass-solid) !important;
+  }
+  .custombg .bgblurrer { background-color: var(--cx-bg) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playableTile__artwork { transition: none; }
+  .playableTile:hover .playableTile__artwork { transform: none; }
+}

@@ -1,0 +1,248 @@
+/* Per-look rules for everything the app itself draws. <html data-look> is set by startup.js from core/themes.js:
+   "glass" (Glass Dark / Light), "flat" (Night, Dusk, Walnut, Aluminium), "clean" (Graphite, Graphite OLED), "tty"
+   (TTY, TTY Amber). The shared foundation is controls.css; glass.css is the glass recipe. Tokens only.
+
+   clean: three opaque steps (page --cx-bg, raised --cx-raise, floating --cx-panel), hairlines between regions, one
+          shadow for floating layers only, colour-only hover (100 ms), a 2 x 16 px accent bar marks what is selected.
+   tty:   one monospace face, square corners, 1px rules, outlined panels with their title in the border, inverse
+          video for selection, "> " before the selected item, switches as [x] / [ ], instant hover. No glow. */
+
+/* ---- the sidebar on the opaque looks (flat, clean, tty): a flush column with a hairline, not a floating pane ---- */
+html[data-sidebar="on"]:not([data-glass="on"]) { --nav-w: 220px; --nav-pane: 220px; --nav-pad: var(--cx-s-2); }
+html[data-sidebar="on"]:not([data-glass="on"]) #navfield::before, html[data-sidebar="on"]:not([data-glass="on"]) #navfield::after { display: none; }
+html[data-sidebar="on"]:not([data-glass="on"]) #appnav {
+  top: 0; bottom: 0; left: 0; width: var(--nav-w); padding: var(--cx-s-3) var(--nav-pad); gap: 2px;
+  border-radius: 0; border-right: 1px solid var(--cx-line); background: var(--cx-raise); box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+@media (max-width: 900px) {
+  html[data-sidebar="on"]:not([data-glass="on"]) { --nav-w: 44px; --nav-pane: 44px; --nav-pad: var(--cx-s-1); }
+}
+
+/* ---- clean (Graphite): the sidebar ---- */
+html[data-sidebar="on"][data-look="clean"] #appnav .navname {
+  padding: var(--cx-s-2) var(--cx-s-3) var(--cx-s-4); font: var(--cx-type-title) var(--uifont); letter-spacing: var(--cx-tracking-title);
+}
+html[data-sidebar="on"][data-look="clean"] #appnav button {
+  position: relative; height: 32px; padding: 0 var(--cx-s-3); gap: var(--cx-s-3); border-radius: var(--cx-r-control);
+  font: var(--cx-type-body) var(--uifont); color: var(--cx-text);
+  transition: background-color var(--cx-dur-fast) var(--cx-ease);
+}
+html[data-sidebar="on"][data-look="clean"] #appnav button svg { width: 16px; height: 16px; stroke-width: 1.6; color: var(--cx-muted); }
+html[data-sidebar="on"][data-look="clean"] #appnav button:hover { background-color: var(--cx-hover); }
+html[data-sidebar="on"][data-look="clean"] #appnav button:hover svg { color: var(--cx-text); }
+html[data-sidebar="on"][data-look="clean"] #appnav button:active { background-color: var(--cx-pressed); }
+html[data-sidebar="on"][data-look="clean"] #appnav button[aria-current="page"] { background-color: var(--cx-selected); color: var(--cx-text); font-weight: 600; }
+html[data-sidebar="on"][data-look="clean"] #appnav button[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 8px; width: 2px; height: 16px; border-radius: 1px; background: var(--cx-accent);
+}
+html[data-sidebar="on"][data-look="clean"] #appnav button[aria-current="page"] svg { color: var(--cx-text); }
+html[data-sidebar="on"][data-look="clean"] #appnav button:focus-visible, html[data-sidebar="on"][data-look="tty"] #appnav button:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: -2px; }
+html[data-sidebar="on"][data-look="clean"] #appnav button[data-nav="downloads"] { margin-top: var(--cx-s-4); }
+
+/* Cover shares the clean layout and softer geometry, with the source artwork always visible. */
+.coverthumb { display: none; }
+html[data-cover="on"] #appnav .coverthumb {
+  display: block; flex: 0 0 40px; width: 40px; height: 40px; margin: auto var(--cx-s-2) var(--cx-s-2);
+  border-radius: 6px; background: var(--cover-thumb, none) center / cover; border: 1px solid var(--cx-line);
+}
+html[data-cover="on"] #lyricshowcase .lyrichead::before {
+  content: ""; width: 56px; height: 56px; flex: 0 0 56px; border-radius: var(--cx-r-art); background: var(--cover-thumb, none) center / cover;
+}
+html[data-cover="on"] #lyricshowcase #lyriccol .lyricactive { color: var(--cx-accent-ink); }
+.pvpalettes { display: flex; position: absolute; bottom: 0; left: 0; right: 0; height: 30%; }
+.pvpalette { flex: 1; border-top: 3px solid; }
+@media (max-width: 900px) {
+  html[data-cover="on"] #appnav .coverthumb { width: 32px; height: 32px; flex-basis: 32px; margin: auto 2px var(--cx-s-2); }
+}
+
+/* ---- tty: the sidebar. Lowercase labels, inverse video and "> " for the selected item, a block after the name ---- */
+html[data-sidebar="on"][data-look="tty"] #appnav { padding: 0; gap: 0; background: var(--cx-bg); }
+html[data-sidebar="on"][data-look="tty"] #appnav .navname {
+  padding: var(--cx-s-3); margin-bottom: var(--cx-s-2); border-bottom: 1px solid var(--cx-line);
+  font: var(--cx-type-title) var(--uifont); letter-spacing: 0; text-transform: lowercase;
+}
+/* the block cursor is drawn, and still: nothing in the main window blinks while music plays */
+html[data-sidebar="on"][data-look="tty"] #appnav .navname::after {
+  content: ""; display: inline-block; width: 0.6em; height: 1.05em; margin-left: 2px; vertical-align: -0.16em; background: var(--cx-accent);
+}
+html[data-sidebar="on"][data-look="tty"] #appnav button {
+  height: 28px; padding: 0 var(--cx-s-3); gap: var(--cx-s-3); border-radius: 0;
+  font: var(--cx-type-body) var(--uifont); text-transform: lowercase; color: var(--cx-text); transition: none;
+}
+html[data-sidebar="on"][data-look="tty"] #appnav button svg { width: 16px; height: 16px; stroke-width: 1.2; color: var(--cx-muted); }
+html[data-sidebar="on"][data-look="tty"] #appnav button:hover { background-color: var(--cx-hover); color: var(--cx-text); }
+html[data-sidebar="on"][data-look="tty"] #appnav button:active { background-color: var(--cx-pressed); }
+html[data-sidebar="on"][data-look="tty"] #appnav button[aria-current="page"] { background-color: var(--cx-selected); color: var(--cx-on-selected); font-weight: 700; }
+html[data-sidebar="on"][data-look="tty"] #appnav button[aria-current="page"] svg { color: var(--cx-on-selected); }
+html[data-sidebar="on"][data-look="tty"] #appnav button[aria-current="page"] .navlabel::before { content: "> "; }
+html[data-sidebar="on"][data-look="tty"] #appnav button[data-nav="downloads"] { margin-top: var(--cx-s-3); }
+@media (max-width: 900px) {
+  html[data-sidebar="on"][data-look="clean"] #appnav button, html[data-sidebar="on"][data-look="tty"] #appnav button { justify-content: center; padding: 0; }
+  html[data-sidebar="on"][data-look="tty"] #appnav { padding-top: var(--cx-s-2); }
+}
+
+/* ==== clean and tty share the opaque layout: sheets are the page colour, panes are flush, nothing blurs ==== */
+html[data-look="clean"] .interface, html[data-look="clean"] #dlpanel, html[data-look="clean"] #lyricshowcase, html[data-look="clean"] #songshowcase,
+html[data-look="tty"] .interface, html[data-look="tty"] #dlpanel, html[data-look="tty"] #lyricshowcase, html[data-look="tty"] #songshowcase {
+  background: var(--cx-bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-look="clean"] .interface .sidebar, html[data-look="clean"] .interface .mainbar, html[data-look="tty"] .interface .sidebar, html[data-look="tty"] .interface .mainbar {
+  border-radius: 0; box-shadow: none; transform: none; transition: none;
+}
+html[data-look="clean"] #dlpanel::before, html[data-look="clean"] #songshowcase::before, html[data-look="tty"] #songshowcase::before { display: none; }
+html[data-look="clean"] #cmdbar, html[data-look="tty"] #cmdbar, html[data-look="clean"] #gotourlslide .closediv, html[data-look="tty"] #gotourlslide .closediv { background: var(--cx-scrim); }
+html[data-look="clean"] #cmdbar .cmdbox::before, html[data-look="clean"] #dltoast::before, html[data-look="clean"] .mousectx::before, html[data-look="clean"] #gotourlslide .opendiv::before,
+html[data-look="tty"] #cmdbar .cmdbox::before, html[data-look="tty"] #dltoast::before, html[data-look="tty"] .mousectx::before, html[data-look="tty"] #gotourlslide .opendiv::before { display: none; }
+/* overlays arrive with opacity only: nothing scales */
+html[data-look="clean"] .interface.fadeui .sidebar, html[data-look="clean"] .interface.fadeui .mainbar, html[data-look="clean"] #lyricshowcase.fadelyricshowcase .lyricpanel,
+html[data-look="tty"] .interface.fadeui .sidebar, html[data-look="tty"] .interface.fadeui .mainbar, html[data-look="tty"] #lyricshowcase.fadelyricshowcase .lyricpanel { transform: none; }
+
+/* ==== clean (Graphite) ==== */
+html[data-look="clean"] { --cx-pref-width: min(100%, 720px); }
+/* preferences: two columns on the page colour, a hairline between them */
+html[data-look="clean"] .interface { padding: 0; gap: 0; }
+html[data-look="clean"] .interface .sidebar { background: var(--cx-raise); border-right: 1px solid var(--cx-line); padding: var(--cx-s-4) var(--cx-s-2); gap: 2px; }
+html[data-look="clean"] .interface .sidebar a { border-radius: var(--cx-r-control); padding: 0 var(--cx-s-3); gap: var(--cx-s-3); color: var(--cx-text); transition: background-color var(--cx-dur-fast) var(--cx-ease); }
+html[data-look="clean"] .interface .sidebar a:active { background-color: var(--cx-pressed); }
+html[data-look="clean"] .interface .mainbar { background: var(--cx-bg); padding: 0 var(--cx-s-6) var(--cx-s-6); }
+html[data-look="clean"] .interface .mainbar .gapline, html[data-look="tty"] .interface .mainbar .gapline { width: var(--cx-pref-width); }
+html[data-look="clean"] .interface .mainbar .settingitem { border-radius: 0; transition: background-color var(--cx-dur-fast) var(--cx-ease); }
+html[data-look="clean"] #prefclose { top: var(--cx-s-4); right: var(--cx-s-5); }
+/* downloads: the page colour, sections on hairlines */
+html[data-look="clean"] #dlpanel { padding: 0; }
+html[data-look="clean"] #dlpanel .dlhead, html[data-look="clean"] #dlpanel .dltoolbar, html[data-look="clean"] #dlpanel .dlbody { padding-left: var(--cx-s-6); padding-right: var(--cx-s-6); }
+/* the one shadow, for what floats: palette, toast, menus, the go-to-URL box */
+html[data-look="clean"] #cmdbar .cmdbox, html[data-look="clean"] #dltoast, html[data-look="clean"] .mousectx, html[data-look="clean"] #gotourlslide .opendiv {
+  background: var(--cx-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 16px 40px var(--cx-shadow), 0 0 0 1px var(--cx-line);
+}
+html[data-look="clean"] #cmdbar .cmdbox { border-radius: var(--cx-r-pane); }
+html[data-look="clean"] #dltoast { border-radius: var(--cx-r-control); }
+html[data-look="clean"] .mousectx li:hover { background: var(--cx-hover); color: var(--cx-text); }
+html[data-look="clean"] .mousectx li:hover svg { fill: var(--cx-text); }
+html[data-look="clean"] #scrollerbtn { background: var(--cx-panel); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 16px 40px var(--cx-shadow), 0 0 0 1px var(--cx-line); }
+/* lyrics: the page colour, full height, no pills and no backdrop; lines step from faint to muted to text */
+html[data-look="clean"] #lyricshowcase .lyricpanel { margin: 0; padding: var(--cx-s-5) var(--cx-s-5) 0; background: var(--cx-bg); border-radius: 0; box-shadow: none; }
+html[data-look="clean"] #lyricshowcase .lyrichead { border-bottom: 1px solid var(--cx-line); }
+html[data-look="clean"] #lyricshowcase .lyriccol .lyricline { color: var(--cx-faint); font-weight: 500; line-height: 1.5; border-radius: 0; transition: color var(--cx-dur-fast) var(--cx-ease); }
+html[data-look="clean"] #lyricshowcase .lyriccol .lyricpassed { color: var(--cx-muted); }
+html[data-look="clean"] #lyricshowcase .lyriccol .lyricactive { color: var(--cx-text); font-weight: 600; background: transparent; box-shadow: inset 2px 0 0 var(--cx-accent); }
+html[data-look="clean"] #lyricshowcase .lyriccol .lyricline[role="button"]:hover { color: var(--cx-text); background: var(--cx-hover); }
+/* song showcase and the offline notice: flat */
+html[data-look="clean"] #songshowcase { padding: 0; }
+html[data-look="clean"] .offlinecard, html[data-look="tty"] .offlinecard { background: var(--cx-raise); box-shadow: inset 0 0 0 1px var(--cx-line); border-radius: var(--cx-r-pane); }
+html[data-look="clean"] .interface .mainbar button.accentdot.active { box-shadow: 0 0 0 2px var(--cx-bg), 0 0 0 4px var(--cx-text); }
+
+/* ==== tty ==== */
+html[data-look="tty"] body, html[data-look="tty"] #appnav { font-variant-ligatures: none; font-variant-numeric: slashed-zero tabular-nums; }
+html[data-look="tty"] { --cx-pref-width: min(100%, 760px); }
+/* our own labels are lowercase: nav, buttons, headings. Names of settings, titles, artists and lyrics keep their case */
+html[data-look="tty"] .interface .sidebar a .name, html[data-look="tty"] .interface .mainbar h4, html[data-look="tty"] .prefgroup, html[data-look="tty"] .themegroup,
+html[data-look="tty"] .interface .mainbar button, html[data-look="tty"] #dlpanel button, html[data-look="tty"] #dlpanel h3, html[data-look="tty"] #dlpanel h4,
+html[data-look="tty"] #lyricshowcase .lyricbtn, html[data-look="tty"] .statlists h5, html[data-look="tty"] details.prefmore > summary, html[data-look="tty"] #cmdbar .cmdfoot,
+html[data-look="tty"] .offlinecard button, html[data-look="tty"] .accentpicker > span:first-child { text-transform: lowercase; letter-spacing: 0; }
+/* preferences: one outlined panel with its title in the border */
+html[data-look="tty"] .interface { padding: var(--cx-s-5) var(--cx-s-3) var(--cx-s-3); gap: 0; }
+html[data-look="tty"] .interface::before, html[data-look="tty"] #dlpanel::after, html[data-look="tty"] #lyricshowcase .lyricpanel::before {
+  position: absolute; z-index: 2; top: calc(var(--cx-s-5) - 0.75em); left: calc(var(--cx-s-3) + var(--cx-s-4)); padding: 0 var(--cx-s-2);
+  background: var(--cx-bg); color: var(--cx-muted); font: var(--cx-type-label) var(--uifont); line-height: 1.5;
+}
+html[data-look="tty"] .interface::before { content: "preferences"; }
+html[data-look="tty"] .interface .sidebar { background: var(--cx-bg); border: 1px solid var(--cx-line); border-right: 0; padding: var(--cx-s-4) 0 var(--cx-s-3); gap: 0; }
+html[data-look="tty"] .interface .sidebar a { height: 28px; border-radius: 0; padding: 0 var(--cx-s-3); gap: var(--cx-s-2); color: var(--cx-text); transition: none; }
+html[data-look="tty"] .interface .sidebar a .name { line-height: 28px; }
+html[data-look="tty"] .interface .sidebar a .icon { display: none; }
+html[data-look="tty"] .interface .sidebar a:hover { background-color: var(--cx-hover); }
+html[data-look="tty"] .interface .mainbar { background: var(--cx-bg); border: 1px solid var(--cx-line); padding: 0 var(--cx-s-4) var(--cx-s-4); }
+html[data-look="tty"] .interface .mainbar .settingitem { border-radius: 0; padding: var(--cx-s-2) var(--cx-s-3); transition: none; }
+html[data-look="tty"] #prefclose { top: calc(var(--cx-s-5) + var(--cx-s-2)); right: calc(var(--cx-s-3) + var(--cx-s-4)); }
+/* group headings: lowercase with a rule to the right, drawn with a border (it survives resizing and font fallback) */
+html[data-look="tty"] .prefgroup, html[data-look="tty"] .themegroup { display: flex; align-items: center; gap: var(--cx-s-2); }
+html[data-look="tty"] .prefgroup::before, html[data-look="tty"] .themegroup::before { content: ""; flex: none; width: var(--cx-s-4); border-top: 1px solid var(--cx-line); }
+html[data-look="tty"] .prefgroup::after, html[data-look="tty"] .themegroup::after { content: ""; flex: 1; border-top: 1px solid var(--cx-line); }
+/* switches are text: [x] in the accent, [ ] in the muted colour; the label element is still the hit target */
+html[data-look="tty"] .interface .mainbar .settingitem .toggle .switch { width: auto; height: 20px; }
+html[data-look="tty"] .interface .mainbar .settingitem .toggle .slider { position: static; display: block; background: transparent; box-shadow: none; border-radius: 0; }
+html[data-look="tty"] .interface .mainbar .settingitem .toggle .slider:before {
+  content: "[ ]"; position: static; display: block; width: auto; height: auto; border-radius: 0; background: transparent; transform: none; transition: none;
+  font: var(--cx-type-body) var(--uifont); white-space: pre; color: var(--cx-muted);
+}
+html[data-look="tty"] .interface .mainbar .settingitem .toggle .switch input:checked + .slider { background: transparent; }
+html[data-look="tty"] .interface .mainbar .settingitem .toggle .switch input:checked + .slider:before { content: "[x]"; background: transparent; color: var(--cx-accent); transform: none; font-weight: 700; }
+/* status text carries a word as well as a colour */
+html[data-look="tty"] [data-status="ok"]::before { content: "ok  "; font-weight: 700; }
+html[data-look="tty"] [data-status="warn"]::before { content: "warn  "; font-weight: 700; }
+html[data-look="tty"] [data-status="error"]::before { content: "err  "; font-weight: 700; }
+/* buttons are outlined text; hover is the accent wash, instantly */
+html[data-look="tty"] .interface .mainbar button, html[data-look="tty"] #dlpanel button, html[data-look="tty"] #lyricshowcase .lyricbtn, html[data-look="tty"] .offlinecard button {
+  background: transparent; box-shadow: inset 0 0 0 1px var(--cx-line-strong); transition: none;
+}
+html[data-look="tty"] .interface .mainbar button:hover, html[data-look="tty"] #dlpanel button:hover, html[data-look="tty"] #lyricshowcase .lyricbtn:hover { background: var(--cx-hover); box-shadow: inset 0 0 0 1px var(--cx-accent); }
+html[data-look="tty"] #dlpanel button.dlprimary, html[data-look="tty"] .interface .mainbar .bigsettingitem #downloadbtn, html[data-look="tty"] #lyricshowcase .lyricbtn.lyricprimary,
+html[data-look="tty"] #lyricshowcase .lyricmsgactions .lyricbtn { background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: none; font-weight: 700; }
+html[data-look="tty"] .interface .mainbar button.accentdot { box-shadow: inset 0 0 0 1px var(--cx-line-strong); border-radius: 0; }
+html[data-look="tty"] .interface .mainbar button.accentdot:hover { border-radius: 0; }
+html[data-look="tty"] .interface .mainbar button.accentdot.active { box-shadow: 0 0 0 2px var(--cx-bg), 0 0 0 3px var(--cx-text); }
+html[data-look="tty"] .interface .mainbar .selectthemes .themeitem.active { background: transparent; }
+html[data-look="tty"] .themeswatch .themecheck { border-radius: 0; }
+html[data-look="tty"] #lyricshowcase .lyricgroup { box-shadow: inset 0 0 0 1px var(--cx-line-strong); background: transparent; }
+html[data-look="tty"] #lyricshowcase .lyricgroup .lyricbtn { box-shadow: none; }
+/* downloads: an outlined panel with its title in the border */
+html[data-look="tty"] #dlpanel { padding: var(--cx-s-5) var(--cx-s-3) var(--cx-s-3); }
+html[data-look="tty"] #dlpanel::before { inset: var(--cx-s-5) var(--cx-s-3) var(--cx-s-3); border-radius: 0; background: var(--cx-bg); box-shadow: none; border: 1px solid var(--cx-line); }
+html[data-look="tty"] #dlpanel::after { content: "downloads"; }
+html[data-look="tty"] #dlpanel .dlhead h3 { display: none; }
+html[data-look="tty"] #dlpanel .dlstate { background: transparent; box-shadow: inset 0 0 0 1px var(--cx-line); }
+html[data-look="tty"] #dlpanel .dlstate.active { background: var(--cx-accent); color: var(--cx-on-accent); box-shadow: none; }
+html[data-look="tty"] #dlpanel .dlbar, html[data-look="tty"] #dlpanel .dlbar > div, html[data-look="tty"] #songshowcase .progfullbar { border-radius: 0; height: 2px; }
+/* command palette: a panel with the accent as its edge, a prompt, inverse video for the selected row */
+html[data-look="tty"] #cmdbar .cmdbox, html[data-look="tty"] .mousectx, html[data-look="tty"] #gotourlslide .opendiv {
+  background: var(--cx-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; box-shadow: 0 0 0 1px var(--cx-accent);
+}
+html[data-look="tty"] #cmdbar .cmdbox::after {
+  content: ">"; position: absolute; left: var(--cx-s-4); top: 0; height: 44px; line-height: 44px; color: var(--cx-accent); font: var(--cx-type-body) var(--uifont); font-weight: 700; pointer-events: none;
+}
+html[data-look="tty"] #cmdbar input { padding-left: calc(var(--cx-s-4) + 2ch); font-size: 13px; caret-color: var(--cx-accent); caret-shape: block; }
+html[data-look="tty"] #cmdbar input::placeholder { text-transform: lowercase; }
+html[data-look="tty"] #cmdbar ul { padding: 0; -webkit-mask-image: none; mask-image: none; }
+html[data-look="tty"] #cmdbar li { min-height: 28px; border-radius: 0; transition: none; }
+html[data-look="tty"] #cmdbar li.cmdactive { font-weight: 700; }
+html[data-look="tty"] #cmdbar li.cmdactive::before { position: static; width: auto; content: "> "; white-space: pre; background: transparent; }
+html[data-look="tty"] #cmdbar li.cmdactive .cmdhint { color: var(--cx-on-selected); }
+html[data-look="tty"] #cmdbar .cmdfoot kbd, html[data-look="tty"] kbd { background: transparent; box-shadow: none; padding: 0; color: var(--cx-text); }
+html[data-look="tty"] .mousectx li { border-radius: 0; transition: none; }
+/* toast: one outlined line, bottom left */
+html[data-look="tty"] #dltoast { left: var(--cx-s-4); right: auto; transform: none; background: var(--cx-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; box-shadow: 0 0 0 1px var(--cx-line-strong); }
+html[data-look="tty"] #scrollerbtn { background: var(--cx-panel); -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; box-shadow: 0 0 0 1px var(--cx-line-strong); }
+/* lyrics: an outlined panel; lines in the muted phosphor, the current one bright and bold, passed ones faint */
+html[data-look="tty"] #lyricshowcase .lyricpanel { position: relative; margin: var(--cx-s-5) 0 var(--cx-s-3); padding: var(--cx-s-4) var(--cx-s-4) 0; background: var(--cx-bg); border: 1px solid var(--cx-line); border-radius: 0; box-shadow: none; }
+html[data-look="tty"] #lyricshowcase .lyricpanel::before { content: "lyrics"; top: -0.75em; left: var(--cx-s-4); }
+html[data-look="tty"] #lyricshowcase .lyrichead { border-bottom: 1px solid var(--cx-line); }
+html[data-look="tty"] #lyricshowcase .lyriccol .lyricline { color: var(--cx-muted); font-weight: 400; line-height: 1.7; border-radius: 0; transition: none; }
+html[data-look="tty"] #lyricshowcase .lyriccol .lyricpassed { color: var(--cx-faint); }
+html[data-look="tty"] #lyricshowcase .lyriccol .lyricactive { color: var(--cx-accent); font-weight: 700; background: transparent; box-shadow: none; }
+html[data-look="tty"] #lyricshowcase .lyriccol .lyricline[role="button"]:hover { color: var(--cx-text); background: var(--cx-hover); }
+html[data-look="tty"] #songshowcase { padding: 0; }
+html[data-look="tty"] #songshowcase .closebtn { border-radius: 0; }
+html[data-look="tty"] .statcard b { font: var(--cx-type-display) var(--uifont); }
+
+/* ---- the scanline texture (TTY): a still overlay of the whole window. It never takes a click (pointer-events: none
+   on every rule that touches it), is shown only while <html data-crt="on"> (the preset has one, its switch is on and
+   the system does not ask for less: core/themes.js scanlinesOn), and is switched off here again for those two
+   system settings, whatever the script says. No animation: it does not flicker, roll or bloom ---- */
+#crtlines { display: none; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; }
+html[data-crt="on"] #crtlines { display: block; background-image: var(--cx-scanline); pointer-events: none; }
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+  html[data-crt="on"] #crtlines { display: none !important; }
+}
+
+/* ---- fixes seen in the real app ---- */
+/* the lyrics view sits beside the flush sidebar on the opaque looks, like Preferences and Downloads do */
+html[data-sidebar="on"]:not([data-glass="on"]) #lyricshowcase { padding-left: var(--nav-w); box-sizing: border-box; }
+html[data-sidebar="on"]:not([data-glass="on"]) #appnav { z-index: 4; }
+/* the toast clears the sidebar */
+html[data-sidebar="on"][data-look="tty"] #dltoast { left: calc(var(--nav-w) + var(--cx-s-4)); bottom: 64px; }
+/* the prompt of the palette is centred on the input's line */
+html[data-look="tty"] #cmdbar .cmdbox::after { line-height: 44px; }
+/* the full-window song view still covers the raised sidebar */
+html[data-sidebar="on"]:not([data-glass="on"]) #songshowcase { z-index: 5; }

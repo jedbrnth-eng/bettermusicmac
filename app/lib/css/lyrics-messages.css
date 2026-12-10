@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* ==== lyrics view: the Messages style (app/lib/js/lyrics-messages.js, core/lyrics-messages.js) ====
+   Colours are the preset's --cx-* tokens only, so the thread follows every preset, light and dark: incoming bubbles
+   are the raised surface with the text colour, outgoing bubbles the accent with its on-accent ink. Words not sung yet
+   are the same colour at lower opacity, so lit and unlit words keep the bubble's own contrast pair.
+   prefers-reduced-motion: no pop, slide or bouncing dots; the words still light up. */
+#lyricshowcase[data-lstyle="messages"] .lyriccol {
+  padding: 12px 0 22px; overflow: hidden;
+  /* older bubbles fade out towards the top; the newest never does */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, currentColor 34%, currentColor 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, currentColor 34%, currentColor 100%);
+}
+#lyricshowcase .lyrthread {
+  flex: 1 1 auto; min-height: 0; overflow: hidden; box-sizing: border-box; padding: 0 18px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+}
+#lyricshowcase .lyrbubble {
+  max-width: min(78%, 540px); box-sizing: border-box; padding: 9px 15px; border-radius: 20px;
+  font-size: calc(var(--lyric-size) * 0.95); line-height: 1.3; font-weight: 600; overflow-wrap: anywhere;
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.32s ease;
+}
+#lyricshowcase .lyrbubble.lyrin {
+  align-self: flex-start; transform-origin: bottom left; border-bottom-left-radius: 6px;
+  background: var(--cx-raise, var(--cx-well)); color: var(--cx-text); box-shadow: inset 0 0 0 1px var(--cx-line);
+}
+#lyricshowcase .lyrbubble.lyrout {
+  align-self: flex-end; transform-origin: bottom right; border-bottom-right-radius: 6px;
+  background: var(--cx-accent); color: var(--cx-on-accent);
+}
+#lyricshowcase .lyrbubble[data-age="1"] { opacity: 0.8; }
+#lyricshowcase .lyrbubble[data-age="2"] { opacity: 0.6; }
+#lyricshowcase .lyrbubble[data-age="3"] { opacity: 0.42; }
+#lyricshowcase .lyrbubble[data-age="4"] { opacity: 0.26; }
+#lyricshowcase .lyrbubble.lyrleave { opacity: 0; }
+#lyricshowcase .lyrword { opacity: 0.4; transition: opacity 0.14s linear; }
+#lyricshowcase .lyrword.lyrlit { opacity: 1; }
+#lyricshowcase .lyrenter { animation: lyrpop 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards; }
+@keyframes lyrpop { from { opacity: 0; transform: translateY(18px) scale(0.9); } to { opacity: 1; transform: none; } }
+#lyricshowcase .lyrtyping { display: inline-flex; align-items: center; gap: 5px; padding: 13px 15px; min-height: calc(var(--lyric-size) * 0.95 * 1.3 + 18px); }
+#lyricshowcase .lyrdot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.45; animation: lyrdot 1.2s ease-in-out infinite; }
+#lyricshowcase .lyrdot:nth-child(2) { animation-delay: 0.15s; }
+#lyricshowcase .lyrdot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes lyrdot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-4px); opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  #lyricshowcase .lyrbubble, #lyricshowcase .lyrword { transition: none !important; }
+  #lyricshowcase .lyrenter, #lyricshowcase .lyrdot { animation: none !important; }
+  #lyricshowcase .lyrdot { opacity: 0.6; }
+}
+/* ==== end Messages style ==== */

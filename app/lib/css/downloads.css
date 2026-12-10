@@ -1,0 +1,203 @@
+/* Downloads panel + command palette (shell window). Colours are the preset's --cx-* tokens (core/themes.js), so the
+   panel matches the chosen BetterMusicMac preset; the glass (blur, rim) and its fallbacks are in glass.css. */
+
+#dlpanel {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--cx-glass);
+  color: var(--cx-text);
+  font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#dlpanel.dlhide { display: none; }
+
+#dlpanel .dlhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--cx-line);
+}
+
+#dlpanel .dlhead h3 { margin: 0; font-size: 15px; font-weight: 700; }
+#dlpanel .dlhead .dlspacer { flex: 1; }
+
+#dlpanel .dltoolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--cx-line);
+  background: var(--cx-well);
+}
+
+#dlpanel button {
+  cursor: pointer;
+  font: 600 12px/1 system-ui, sans-serif;
+  color: var(--cx-text);
+  background: var(--cx-well);
+  border: 1px solid var(--cx-line);
+  border-radius: 7px;
+  padding: 7px 11px;
+}
+
+#dlpanel button:hover { background: var(--cx-hover); }
+#dlpanel button.dlprimary { background: var(--cx-accent); border-color: transparent; color: var(--cx-on-accent); }
+#dlpanel button.dldanger { color: color-mix(in srgb, #ef4444 45%, var(--cx-text)); }
+
+#dlpanel .dlbody { flex: 1; overflow-y: auto; padding: 6px 18px 20px; }
+#dlpanel h4 { margin: 16px 0 8px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--cx-muted); }
+#dlpanel .dlnote { color: var(--cx-muted); }
+
+#dlpanel .dlrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--cx-line);
+}
+
+#dlpanel .dlmain { flex: 1; min-width: 0; }
+#dlpanel .dltitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dlpanel .dlmeta { color: var(--cx-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#dlpanel .dlbar { height: 4px; border-radius: 2px; background: var(--cx-well); margin-top: 6px; overflow: hidden; }
+#dlpanel .dlbar > div { height: 100%; width: 0; background: var(--cx-progress); transition: width .25s ease; }
+
+#dlpanel .dlstate { font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 99px; background: var(--cx-well); }
+#dlpanel .dlstate.done { background: color-mix(in srgb, #22c55e 24%, transparent); color: var(--cx-text); }
+#dlpanel .dlstate.failed { background: color-mix(in srgb, #ef4444 26%, transparent); color: var(--cx-text); }
+#dlpanel .dlstate.active { background: var(--cx-accent); color: var(--cx-on-accent); }
+
+#dlpanel .dlsearch {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  color: var(--cx-text);
+  background: var(--cx-well);
+  border: 1px solid var(--cx-line);
+  border-radius: 7px;
+  font: 13px system-ui, sans-serif;
+}
+
+#dltoast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--cx-glass-strong);
+  border: 1px solid var(--cx-line);
+  color: var(--cx-text);
+  font: 600 12px/1.2 system-ui, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+
+#dltoast.dlshow { opacity: 1; pointer-events: auto; }
+/* [dl-1101] one action in a toast ("Show in Finder" for a file we already have) + downloader settings */
+#dltoast .dltoastbtn { margin-left: 10px; cursor: pointer; font: 700 12px/1 system-ui, sans-serif; color: var(--cx-on-accent); background: var(--cx-accent); border: 0; border-radius: 6px; padding: 5px 9px; }
+#dlpanel .dlsettings .dlrow { border-bottom: 0; }
+#dlpanel .dlsettings .dlsearch { margin: 0 0 4px; font-family: ui-monospace, Menlo, monospace; }
+#dlpanel .dlcheck { display: block; padding: 6px 0 2px; cursor: pointer; }
+
+/* ---- command palette (Cmd+K) ---- */
+
+#cmdbar {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: color-mix(in srgb, var(--cx-bg) 40%, transparent);
+}
+
+#cmdbar.dlhide { display: none; }
+
+#cmdbar .cmdbox {
+  width: 460px;
+  max-width: 92vw;
+  background: var(--cx-glass);
+  border: 0;
+  border-radius: var(--cx-radius);
+  box-shadow: 0 18px 48px var(--cx-shadow);
+  overflow: hidden;
+}
+
+#cmdbar input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  color: var(--cx-text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--cx-line);
+  font: 14px system-ui, sans-serif;
+  outline: none;
+}
+
+#cmdbar ul { list-style: none; margin: 0; padding: 6px; max-height: 46vh; overflow-y: auto; }
+
+#cmdbar li {
+  padding: 9px 11px;
+  border-radius: 8px;
+  color: var(--cx-text);
+  font: 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#cmdbar li.cmdactive, #cmdbar li:hover { background: var(--cx-accent); color: var(--cx-on-accent); }
+#cmdbar li.cmdactive .cmdhint, #cmdbar li:hover .cmdhint { color: inherit; }
+#cmdbar li .cmdhint { float: right; color: var(--cx-muted); font-size: 11px; }
+
+/* Vibe search (app/lib/js/vibe-search.js): the command palette's look, theme tokens only (no literal colours) */
+#vibepanel {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8vh;
+  background: color-mix(in srgb, var(--cx-bg) 55%, transparent);
+}
+#vibepanel.dlhide { display: none; }
+#vibepanel .vibebox {
+  width: 680px;
+  max-width: 94vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cx-glass-solid);
+  border: 1px solid var(--cx-line);
+  border-radius: var(--cx-r-pane);
+  box-shadow: 0 18px 48px var(--cx-shadow);
+  overflow: hidden;
+  color: var(--cx-text);
+  font: var(--cx-type-body) var(--uifont);
+}
+#vibepanel .vibehead { display: flex; gap: var(--cx-s-2); padding: var(--cx-s-3); border-bottom: 1px solid var(--cx-line); }
+#vibepanel input { flex: 1; padding: 9px 11px; color: var(--cx-text); background: var(--cx-well); border: 1px solid var(--cx-line); border-radius: var(--cx-r-control); font: var(--cx-type-body) var(--uifont); font-size: 14px; outline: none; }
+#vibepanel input::placeholder { color: var(--cx-muted); opacity: 1; }
+#vibepanel input:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 1px; }
+#vibepanel button { padding: 7px 12px; color: var(--cx-on-accent); background: var(--cx-accent); border: 0; border-radius: var(--cx-r-control); font: var(--cx-type-label) var(--uifont); cursor: pointer; white-space: nowrap; }
+#vibepanel button:focus-visible { outline: 2px solid var(--cx-focus); outline-offset: 2px; }
+#vibepanel button:disabled { opacity: .45; cursor: default; }
+#vibepanel .vibestatus { padding: var(--cx-s-2) var(--cx-s-4); color: var(--cx-muted); font: var(--cx-type-caption) var(--uifont); }
+#vibepanel .vibelist { list-style: none; margin: 0; padding: 0 var(--cx-s-2) var(--cx-s-2); overflow-y: auto; flex: 1; }
+#vibepanel .vibelist li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--cx-r-chip); }
+#vibepanel .vibelist li:hover { background: var(--cx-hover); }
+#vibepanel .vibemain { flex: 1; min-width: 0; }
+#vibepanel .vibetitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#vibepanel .vibemeta { color: var(--cx-muted); font: var(--cx-type-caption) var(--uifont); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; font-variant-numeric: tabular-nums; }
+#vibepanel .vibefoot { display: flex; align-items: center; gap: var(--cx-s-3); padding: var(--cx-s-3) var(--cx-s-4); border-top: 1px solid var(--cx-line); }
+#vibepanel .vibenote { color: var(--cx-muted); font: var(--cx-type-caption) var(--uifont); }

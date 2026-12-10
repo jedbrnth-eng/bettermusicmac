@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://*.sndcdn.com data:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<script src="../node_modules/ace-builds/src-min-noconflict/ace.js"></script>
+	<script src="../node_modules/ace-builds/src-min-noconflict/mode-javascript.js"></script>
+	<script src="../node_modules/ace-builds/src-min-noconflict/mode-css.js"></script>
+	<script src="../node_modules/ace-builds/src-min-noconflict/theme-monokai.js"></script>
+	<link rel="stylesheet" href="lib/css/main.css">
+	<link rel="stylesheet" href="lib/css/ui.css">
+	<link rel="stylesheet" href="lib/css/downloads.css">
+	<link rel="stylesheet" href="lib/css/cleaner.css">
+	<link rel="stylesheet" href="lib/css/glass.css">
+	<link rel="stylesheet" href="lib/css/lyrics-messages.css">
+	<link rel="stylesheet" href="lib/css/lyrics-stage.css">
+	<link rel="stylesheet" href="lib/css/sidebar.css">
+	<link rel="stylesheet" href="lib/css/controls.css">
+	<link rel="stylesheet" href="lib/css/looks.css">
+	<script src="lib/js/shim.js"></script>
+	<script src="lib/js/LSDB.js"></script>
+	<title>BetterMusicMac</title>
+</head>
+<body>
+	
+	<!-- The left sidebar (every BetterMusicMac preset; app/lib/js/sidebar.js builds its items from core/sidebar.js) and the colour field behind it -->
+	<div id="navfield" aria-hidden="true"></div>
+	<!-- TTY presets: the static scanline texture (looks.css). It never takes a click and is off unless its switch, the preset and the system allow it -->
+	<div id="crtlines" aria-hidden="true"></div>
+	<nav id="appnav" aria-label="Main" hidden></nav>
+
+	<div id="view">
+		<webview id="webview" plugins allowpopups></webview>
+	</div>
+
+	<div id="offlinenotice" class="offlinenotice" hidden role="status">
+		<div class="offlinecard">
+			<h2 id="offlinetitle">You appear to be offline</h2>
+			<p id="offlinehint"></p>
+			<button type="button" data-click="retryload">Try again</button>
+		</div>
+	</div>
+
+	<div class="interface fadeui">
+		<div class="sidebar">
+			<a href="#preferences" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M488-89q-23 0-39.5-15.81Q432-120.63 432-144v-161q0-23.38 16.5-39.19Q465-360 488-360t39 15.81q16 15.81 16 39.19v25h265q23.38 0 39.19 15.81Q863-248.38 863-225q0 23-15.81 39.5T808-169H543v25q0 23.37-15.81 39.19Q511.38-89 488-89Zm-336-80q-23.37 0-39.19-16.5Q97-202 97-225t15.81-39q15.82-16 39.19-16h161q23.38 0 39.19 15.81Q368-248.38 368-225q0 23-15.81 39.5T313-169H152Zm161-176q-23 0-39.5-16.5T257-401v-24H152q-23.37 0-39.19-15.81Q97-456.63 97-480q0-23.38 15.81-39.19Q128.63-535 152-535h105v-25q0-23.38 16.5-39.19Q290-615 313-615t39 15.81q16 15.81 16 39.19v160q0 23.37-15.81 39.19Q336.38-345 313-345Zm174-80q-23.37 0-39.19-15.81Q432-456.63 432-480q0-23.38 15.81-39.19Q463.63-535 487-535h321q23.38 0 39.19 15.81Q863-503.38 863-480q0 23.37-15.81 39.19Q831.38-425 808-425H487Zm161-175q-23 0-39.5-15.81Q592-631.63 592-655v-161q0-23.38 16.5-39.19Q625-871 648-871t39 15.81q16 15.81 16 39.19v25h105q23.38 0 39.19 15.81Q863-759.38 863-736q0 23-15.81 39.5T808-680H703v25q0 23.37-15.81 39.19Q671.38-600 648-600Zm-496-80q-23.37 0-39.19-16.5Q97-713 97-736t15.81-39q15.82-16 39.19-16h321q23.38 0 39.19 15.81Q528-759.38 528-736q0 23-15.81 39.5T473-680H152Z"/></svg>
+				</div>
+				<div class="name">Preferences</div>
+			</a>
+			<!-- Lyrics options: sidebar link -->
+			<a href="#lyrics" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M240-400h320v-80H240v80Zm0-120h480v-80H240v80Zm0-120h480v-80H240v80ZM80-80v-720q0-33 23.500-56.500T160-880h640q33 0 56.500 23.500T880-800v480q0 33-23.500 56.500T800-240H240L80-80Z"/></svg>
+				</div>
+				<div class="name">Lyrics</div>
+			</a>
+			<!-- BetterMusicMac Cleaner: sidebar link -->
+			<a href="#cleaner" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#e8eaed"><path d="M19.36 2.72l1.42 1.42-5.72 5.71c1.07 1.54 1.22 3.39.32 4.59L9.06 8.12c1.2-.9 3.05-.75 4.59.32l5.71-5.72zM5.93 17.57c-2.01-2.01-3.24-4.41-3.58-6.65l4.88-2.09 7.44 7.44-2.09 4.88c-2.24-.34-4.64-1.57-6.65-3.58z"/></svg>
+				</div>
+				<div class="name">Cleaner</div>
+			</a>
+			<!-- /BetterMusicMac Cleaner -->
+			<a href="#lastfm" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#e8eaed"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+				</div>
+				<div class="name">Last.fm</div>
+			</a>
+			<a href="#downloader" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M200-160h560q17 0 28.5 11.5T800-120q0 17-11.5 28.5T760-80H200q-17 0-28.5-11.5T160-120q0-17 11.5-28.5T200-160Zm280-105q-9 0-17.5-4T448-281L250-535q-15-20-4-42.5t36-22.5h78v-240q0-17 11.5-28.5T400-880h160q17 0 28.5 11.5T600-840v240h78q25 0 36 22.5t-4 42.5L512-281q-6 8-14.5 12t-17.5 4Z"/></svg>
+				</div>
+				<div class="name">Downloader</div>
+			</a>
+			<a href="#themes" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 32.5-156t88-127Q256-817 330-848.5T488-880q80 0 151 27.5t124.5 76q53.5 48.5 85 115T880-518q0 115-70 176.5T640-280h-74q-9 0-12.5 5t-3.5 11q0 12 15 34.5t15 51.5q0 50-27.5 74T480-80ZM260-440q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120-160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm200 0q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120 160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Z"/></svg>
+				</div>
+				<div class="name">Themes</div>
+			</a>
+			<a href="#customcss" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M512-428v-32h-92q-20.4 0-34.2-13.8Q372-487.6 372-508v-52q0-20.4 13.8-34.2Q399.6-608 420-608h130q16.47 0 27.23 10.77Q588-586.47 588-570t-10.77 27.23Q566.47-532 550-532H448v32h92q20.4 0 34.2 13.8Q588-472.4 588-452v52q0 20.4-13.8 34.2Q560.4-352 540-352H410q-16.47 0-27.23-10.77Q372-373.53 372-390t10.77-27.23Q393.53-428 410-428h102Zm260 0v-32h-92q-20.4 0-34.2-13.8Q632-487.6 632-508v-52q0-20.4 13.8-34.2Q659.6-608 680-608h130q16.47 0 27.23 10.77Q848-586.47 848-570t-10.77 27.23Q826.47-532 810-532H708v32h92q20.4 0 34.2 13.8Q848-472.4 848-452v52q0 20.4-13.8 34.2Q820.4-352 800-352H670q-16.47 0-27.23-10.77Q632-373.53 632-390t10.77-27.23Q653.53-428 670-428h102Zm-613 76q-19.98 0-33.49-13.8Q112-379.6 112-400v-160q0-20.4 13.51-34.2Q139.02-608 159-608h120q20.4 0 34.2 13.8Q327-580.4 327-560v28.64q0 16.36-11.3 26.86T289.33-494q-16.33 0-26.83-10.77Q252-515.53 252-532h-65v104h65q0-15 10.52-26 10.53-11 26.62-11 14.86 0 26.36 11.1T327-428v28q0 20.4-13.8 34.2Q299.4-352 279-352H159Z"/></svg>
+				</div>
+				<div class="name">Custom CSS</div>
+			</a>
+			<a href="#customjs" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M277-352q-21.67 0-36.83-15.46Q225-382.92 225-405v-18q0-17 15-27t35-10q10.83 0 17.92 7.08Q300-445.83 300-435h52v-135q0-16.47 10.77-27.23Q373.53-608 390-608t27.23 10.77Q428-586.47 428-570v165q0 22.08-15.46 37.54T375-352h-98Zm243 0q-20.4 0-34.2-13.8Q472-379.6 472-400v-28q0-4.8 3.6-8.4 3.6-3.6 8.4-3.6h52q4.8 0 8.4 3.6 3.6 3.6 3.6 8.4h64v-32h-92q-20.4 0-34.2-13.8Q472-487.6 472-508v-52q0-20.4 13.8-34.2Q499.6-608 520-608h120q20.4 0 34.2 13.8Q688-580.4 688-560v28q0 4.8-3.6 8.4-3.6 3.6-8.4 3.6h-52q-4.8 0-8.4-3.6-3.6-3.6-3.6-8.4h-64v32h92q20.4 0 34.2 13.8Q688-472.4 688-452v52q0 20.4-13.8 34.2Q660.4-352 640-352H520Z"/></svg>
+				</div>
+				<div class="name">Custom JS</div>
+			</a>
+			<a href="#stats" class="side-btn">
+				<div class="icon"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#e8eaed"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg></div>
+				<div class="name">Listening Stats</div>
+			</a>
+			<a href="#shortcuts" class="side-btn">
+				<div class="icon"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#e8eaed"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-1 2H5v-2h2zm0-3H5V8h2zm9 7H8v-2h8zm4-4h-2v-2h2zm0-3h-2V8h2z"/></svg></div>
+				<div class="name">Shortcuts</div>
+			</a>
+			<a href="#support" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M535-87q11 3 25.5 2.5T585-89l295-111q0-34-24-57t-56-23H526q-3 0-7-.5t-6-1.5l-59-21q-8-3-11-10t-1-15q2-7 10-11t16-1l45 17q4 2 6.5 2.5t7.5.5h105q19 0 33.5-13t14.5-34q0-14-8.5-27T649-412L372-515q-7-2-14-3.5t-14-1.5h-64v361l255 72ZM40-160q0 33 23.5 56.5T120-80q33 0 56.5-23.5T200-160v-280q0-33-23.5-56.5T120-520q-33 0-56.5 23.5T40-440v280Zm600-312q-15 0-29.5-5.5T584-494L474-602q-31-30-52.5-66.5T400-748q0-55 38.5-93.5T532-880q32 0 60 13.5t48 36.5q20-23 48-36.5t60-13.5q55 0 93.5 38.5T880-748q0 43-21 79.5T807-602L696-494q-12 11-26.5 16.5T640-472Z"/></svg>
+				</div>
+				<div class="name">Support</div>
+			</a>
+			<a href="#patchnotes" class="side-btn">
+				<div class="icon">
+					<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="m700-156-58-58q-6-6-14-6t-14 6q-6 6-6 14t6 14l78 78q6 6 13 8.5t15 2.5q8 0 15-2.5t13-8.5l78-78q6-6 6-14t-6-14q-6-6-14-6t-14 6l-58 58v-144q0-8-6-14t-14-6q-8 0-14 6t-6 14v144ZM480-446q11 0 21-3t19-8l203-117q14-8 18-24.5t-4-30.5q-8-14-24-18t-30 4L480-526 277-643q-14-8-30-4t-24 18q-8 14-3.5 30.5T238-574l202 117q9 5 19 8t21 3ZM120-321v-318q0-22 10.5-40t29.5-29l280-161q10-5 19.5-8t20.5-3q11 0 21 3t19 8l280 161q19 11 29.5 29t10.5 40v136q0 18-15 28t-32 5q-17-5-35.5-7.5T720-480q-116 0-198 82t-82 198v20.5q0 9.5 2 17.5 4 25-14.5 39t-38.5 3L160-252q-19-11-29.5-29T120-321ZM720 0q-83 0-141.5-58.5T520-200q0-83 58.5-141.5T720-400q83 0 141.5 58.5T920-200q0 83-58.5 141.5T720 0Z"/></svg>
+				</div>
+				<div class="name">Patch Notes</div>
+			</a>
+		</div>
+		<button type="button" id="prefclose" class="iconbtn" data-click="closesettings" aria-label="Close preferences" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+		<div class="mainbar">
+			<h4 id="preferences">Preferences</h4>
+			<section>
+				<h5 class="prefgroup">Listening</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Listening Stats</div>
+						<div class="description">Count what you listen to, on this computer only (no network). View it under Listening Stats.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="statsenabled" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Crowd Pulse for creators</div>
+						<div class="description">On your own uploads, a small card on the track page shows where listeners react most. On tracks you uploaded yourself (only when SoundCloud's page data shows you are the uploader), a small card on the track page: where listeners react most and where people ask for the track ID ("ID?" requests with their times and counts). Counts only, never comment text, and only from comments SoundCloud already loaded. Listener drop-off is not shown: it needs SoundCloud's listener stats, which the page doesn't load.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="creatorpulse" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Comment bubbles in Rave mode</div>
+						<div class="description">Off by default. Listeners' timed comments float in as soft bubbles in Rave mode. In Rave mode (and the pop-out Rave window), listeners' timed comments float in at their second as soft bubbles: at most 6 on screen, slow fades, links, @names and e-mail addresses removed, no usernames or pictures. Uses only comments SoundCloud already loaded on the page (nothing extra is fetched) and applies to tracks opened after you turn it on. Off with Reduce Motion. In the Rave window they show only while its track text (<kbd>T</kbd>) is on.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="commentbubbles" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Discord RPC
+						</div>
+						<div class="description">
+							Off by default. Shows your track on Discord via the upstream app, for now.
+						</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="discordrpc" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<h5 class="prefgroup">Playback</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Mix chapters</div>
+						<div class="description">Marks each track of a mix on the player bar, from the tracklist in its description. When a mix's description has a timestamped tracklist ("00:00 Artist - Title"), BetterMusicMac marks each track on the player bar and shows the track playing right now in Now Playing, the mini-player, the tray and Discord. Uses only the description SoundCloud already loaded; nothing extra is fetched.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="mixchapters" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">BPM and key in the player bar</div>
+						<div class="description">Off by default. A small "BPM 124 &middot; 8A" (tempo and Camelot key) under the player bar's time, worked out on this computer from the audio of the track that's playing. It shows a dash until the reading is steady (about 10 seconds for tempo, 20 for key). Tempo is shown between 70 and 180 BPM, so 87 can mean 174. It uses some CPU while a track plays and none when off. Nothing is sent anywhere.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="bpmhud" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Smooth Mix</div>
+						<div class="description">Off by default. Skips silent intros and fades each track into the next. Skips a near-silent intro (at most 15 seconds; not on tracks under a minute, mixes over 20 minutes or a resumed track), fades the last few seconds of each track out (whole bars when Rave mode has the beat) and fades the next one in. Fade-only: still one SoundCloud player and SoundCloud's own queue, nothing streams twice. Uses the Audio FX chain.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="smoothmix" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Afterparty mode</div>
+						<div class="description">Off by default. A calm window late at night: Rave mode slows down and the sound gets a little warmer. From the start time below, for the length below, Rave mode stays on its calmest looks and changes them at most every 2 minutes with slow blends, and Audio FX adds a gentle warm tilt (highs down 2-3 dB, a little low-mid) over 30 seconds on top of your own EQ, then eases it back out when the time is up. Your EQ settings and the system volume are never changed. The flash limiter still runs. <span id="afterparty-status"></span></div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="afterparty" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Afterparty start time</div>
+						<div class="description">Local time the calm window starts (24 h, default 01:00). A window may run past midnight.</div>
+					</div>
+					<div class="manualinp">
+						<input type="time" name="afterpartystart">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Afterparty length (minutes)</div>
+						<div class="description">How long the calm window lasts (default 60, 0 = never, at most 720).</div>
+					</div>
+					<div class="manualinp">
+						<input type="number" min="0" max="720" name="afterpartymin">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Resume Long Tracks</div>
+						<div class="description">Tracks over 20 minutes (DJ mixes, podcasts) pick up where you left off. Positions are stored only on this computer (last 500 tracks).</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="resumelong" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Track Change Notification</div>
+						<div class="description">Show a system notification when a new track starts.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="trackchangenotify" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<h5 class="prefgroup">Start-up</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Mini-player On Launch</div>
+						<div class="description">Open the floating mini-player when BetterMusicMac starts. Toggle it any time with Cmd/Ctrl+Shift+M.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="startupmini" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Startup Fullscreen
+						</div>
+						<div class="description">
+							Starts the application in fullscreen mode when it's launched.
+						</div>
+					</div>		
+					<div class="toggle">
+						<label class="switch">
+							<input name="startupfullscreen" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Startup Load Last Page 
+						</div>
+						<div class="description">
+							Load the last soundcloud page you were when you closed the app.
+						</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="startuplastpage" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Startup Page
+						</div>
+						<div class="description">
+							Load the specified url on app start.
+						</div>
+					</div>
+					<div class="manualinp">
+						<input type="url" placeholder="https://soundcloud.com/safirfarsi" name="startupurl">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<h5 class="prefgroup">Window</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Custom Background
+						</div>
+						<div class="description">
+							Enable or disable the custom background of the current playing song.
+						</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="custombg" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Scroller Button
+						</div>
+						<div class="description">
+							This helps you to lazyload a playlist by automatically scrolling.
+						</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="scrollerbtn" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Zoom Factor
+						</div>
+						<div class="description">
+							Change the zoom scale of Soundcloud (a number between 10 and 500).
+						</div>
+					</div>
+					<div class="manualinp">
+						<input type="number" name="zoomfactorperc">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<h5 class="prefgroup">Advanced</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Ctrl + R Bind 
+						</div>
+						<div class="description">
+							Change which page reload by pressing Ctrl + R.
+						</div>
+					</div>
+					<div class="manualinp">
+						<select name="bindctrlr">
+							<option value="unbind">Unbind</option>
+							<option value="reloadview">Reload Soundcloud</option>
+							<option value="reloadapp">Reload App</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Ctrl + F5 Bind 
+						</div>
+						<div class="description">
+							Change which page reload by pressing Ctrl + F5.
+						</div>
+					</div>
+					<div class="manualinp">
+						<select name="bindf5">
+							<option value="unbind">Unbind</option>
+							<option value="reloadview">Reload Soundcloud</option>
+							<option value="reloadapp">Reload App</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Useragent String
+						</div>
+						<div class="description">
+							used for simulation of different browsers and devices
+						</div>
+					</div>
+					<div class="manualinp">
+						<input type="text" placeholder="leave it if clueless" name="useragent">
+					</div>
+				</div>
+				<div class="gapline"></div>
+			</section>
+			<!-- Lyrics options (app/lib/js/lyrics.js, core/lyrics.js) -->
+			<h4 id="lyrics">Lyrics</h4>
+			<section>
+				<h5 class="prefgroup">Lookup</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Lyrics</div>
+						<div class="description">Show lyrics for the playing track from LRCLIB (lrclib.net), a free community lyrics database. To look a track up, its artist and title are sent to LRCLIB over https; nothing else is sent. Off: nothing is ever looked up. Open the view with the Lyrics button in the player bar or <kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="lyricson" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Look up lyrics only while the lyrics view is open</div>
+						<div class="description">On by default. While the view is closed, no artist or title leaves this computer. Off: every new track is looked up in the background so its lyrics are ready (and can show in the mini-player without opening the view). Lyrics already found are kept on this computer and not asked for again.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="lyricsonlyopen" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Prefer</div>
+						<div class="description">Synced lyrics follow the song and let you click a line to jump there. If a track only has one kind, that kind is shown.</div>
+					</div>
+					<div class="manualinp">
+						<select name="lyricsmode">
+							<option value="synced">Synced (follows the song)</option>
+							<option value="plain">Plain text</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<h5 class="prefgroup">Display</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Style</div>
+						<div class="description">Messages shows synced lyrics as a chat thread: each line arrives as a bubble, sides alternate, and the words light up as they come. LRCLIB times lines, not words, so the word pace is an estimate. Plain text always shows as lines.</div>
+					</div>
+					<div class="manualinp">
+						<select name="lyricsstyle">
+							<option value="classic">Lines</option>
+							<option value="messages">Messages</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Text size</div>
+						<div class="description">Also on the A− / A+ buttons in the lyrics view.</div>
+					</div>
+					<div class="manualinp">
+						<select name="lyricssize">
+							<option value="s">Small</option>
+							<option value="m">Medium</option>
+							<option value="l">Large</option>
+							<option value="xl">Extra large</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Alignment</div>
+						<div class="description">How the lines sit in the lyrics view.</div>
+					</div>
+					<div class="manualinp">
+						<select name="lyricsalign">
+							<option value="left">Left</option>
+							<option value="center">Centre</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Auto-scroll</div>
+						<div class="description">Keep the current line in the middle of the view (synced lyrics). Off: you scroll yourself.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="lyricsautoscroll" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Timing for this track</div>
+						<div class="description">Lyrics early or late? Nudge them in 0.5 s steps. The offset is remembered for this track only. Now playing: <span id="lyricspreftrack">Nothing playing</span></div>
+					</div>
+					<div class="lyricsprefnudge">
+						<button type="button" data-lyrics="offset-down" title="Show lyrics 0.5 s later">−0.5 s</button>
+						<span id="lyricsprefoffset" aria-live="polite">0.0 s</span>
+						<button type="button" data-lyrics="offset-up" title="Show lyrics 0.5 s earlier">+0.5 s</button>
+						<button type="button" data-lyrics="offset-reset" title="Back to 0.0 s for this track">Reset</button>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Show the current line in the mini-player</div>
+						<div class="description">Off by default. While a synced line is playing, the floating mini-player shows it in place of the artist name. It only shows lyrics that are already loaded, so with “only while the lyrics view is open” on, open the lyrics view once for the track.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="lyricsmini" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+			</section>
+			<!-- BetterMusicMac Cleaner: settings section (app/lib/js/cleaner-panel.js) -->
+			<h4 id="cleaner">Cleaner</h4>
+			<section id="cleanerpanel">
+				<div class="gapline"></div>
+				<div class="cleanercount" id="cleanercount" role="status" aria-live="polite">Hidden this session: 0</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Hide Upsells</div>
+						<div class="description">Go+, Artist Pro and Next Pro banners, upgrade buttons, upsell pop-ups and &quot;get the app&quot; prompts.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="cleaner.upsells" data-cleaner="upsells" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Hide Promoted Tracks</div>
+						<div class="description">Promoted and sponsored tracks and ad slots in feeds, search and sidebars.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="cleaner.promoted" data-cleaner="promoted" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Go+ Previews In Lists</div>
+						<div class="description">Tracks SoundCloud only plays as a 30-second preview without Go+. BetterMusicMac never unlocks them: it can show, dim or hide them.</div>
+					</div>
+					<div class="manualinp">
+						<select name="cleaner.previews" data-cleaner="previews">
+							<option value="dim">Dim</option>
+							<option value="hide">Hide</option>
+							<option value="show">Show</option>
+						</select>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Auto-skip Previews</div>
+						<div class="description">When a Go+ preview starts from the queue, skip to the next track. A preview you start yourself still plays.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="cleaner.skipPreviews" data-cleaner="skipPreviews" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Hide Reposts In Stream</div>
+						<div class="description">Only original uploads in your Stream feed.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="cleaner.hideReposts" data-cleaner="hideReposts" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Hide Short Tracks</div>
+						<div class="description">Hide tracks shorter than this many seconds (empty = off).</div>
+					</div>
+					<div class="manualinp">
+						<input type="number" min="0" max="3600" placeholder="off" name="cleaner.minSeconds" data-cleaner="minSeconds">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Hide Long Tracks</div>
+						<div class="description">Hide tracks longer than this many minutes, e.g. DJ sets and mixes (empty = off).</div>
+					</div>
+					<div class="manualinp">
+						<input type="number" min="0" max="1440" placeholder="off" name="cleaner.maxMinutes" data-cleaner="maxMinutes">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Hide Clutter Panels</div>
+						<div class="description">&quot;Who to follow&quot;, artist tools and sidebar promos.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="cleaner.clutter" data-cleaner="clutter" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem cleanermute">
+					<div class="info">
+						<div class="name">Mute List</div>
+						<div class="description">One per line: an artist name or keyword (matches whole words in artist, account or title), or <b>@username</b> / a soundcloud.com profile link for one exact account. Muted tracks are hidden everywhere and skipped if they play. Right-click an artist or track link to mute it. <span id="cleanermutenote"></span></div>
+					</div>
+					<textarea data-cleaner="mute" name="cleaner.mute" rows="5" spellcheck="false" placeholder="@someaccount&#10;nightcore&#10;type beat"></textarea>
+				</div>
+				<div class="gapline"></div>
+			</section>
+			<!-- /BetterMusicMac Cleaner -->
+			<h4 id="lastfm">Last.fm Scrobbling</h4>
+			<section>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Last.fm API Key
+						</div>
+						<div class="description">
+							Get your API key from <a href="https://www.last.fm/api/account/create" target="_blank">last.fm/api/account/create</a>
+						</div>
+					</div>
+					<div class="manualinp">
+						<input type="text" placeholder="Your API Key" name="lastfm_api_key" id="lastfm_api_key">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Last.fm Shared Secret
+						</div>
+						<div class="description">
+							Found on the same page as your API key.
+						</div>
+					</div>
+					<div class="manualinp">
+						<input type="text" placeholder="Your Shared Secret" name="lastfm_shared_secret" id="lastfm_shared_secret">
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Save & Re-authenticate
+						</div>
+						<div class="description">
+							After entering your credentials, click to save and start authentication.
+						</div>
+					</div>
+					<div class="manualinp">
+						<button data-click="saveLastFmCredentials">Save Last.fm Settings</button>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">
+							Current Status
+						</div>
+						<div class="description" id="lastfm_status">
+							Not connected
+						</div>
+						<div class="description statusnote" id="lastfm_warning" hidden></div>
+					</div>
+				</div>
+				<div class="gapline"></div>
+			</section>
+			<h4 id="downloader">Downloader</h4>
+			<section>
+				<div class="bigsettingitem">
+					<input placeholder="https://soundcloud.com/peeleh/sangsar" type="url" name="downloadurl" id="downloadurl">
+					<button id="downloadbtn" data-click="scdownloaderbtnreq">Download</button>
+				</div>
+				<span id="downloaderstatusspan" role="status" aria-live="polite"></span>
+				<button id="downloadreveal" data-click="revealDownload" hidden>Show in Finder</button>
+			</section>
+			<h4 id="themes">Themes</h4>
+			<section>
+				<div class="selectthemes" id="themegrid"></div>
+				<div class="accentpicker"><span>Accent</span><div id="accentrow"></div><span class="accentnote" id="accentnote"></span></div>
+				<h5 class="prefgroup">Options</h5>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Match the system</div>
+						<div class="description">Glass Dark or Glass Light, following your computer's light / dark setting. Picking a theme above turns this off.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="themeauto" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Accent from cover art</div>
+						<div class="description">Glass Dark and Glass Light take their accent from the cover of the track that is playing. The app loads a small copy of the cover image from SoundCloud's image servers and reads its colours on this computer; the colours are not sent anywhere. Covers that are violet, orange or grey use the accent picked above. Off: always the picked accent.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="artaccent" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<div class="settingitem">
+					<div class="info">
+						<div class="name">Sidebar</div>
+						<div class="description">A sidebar on the left with Home, Feed, Library, Likes, Playlists, Downloads and Stats, on every preset of the app (Graphite, TTY, Glass, Night, Dusk, Walnut, Aluminium). SoundCloud's top bar keeps its search, Sign in, Upload and menu; its logo and its Home, Feed and Library icons move into the sidebar. In a narrow window the sidebar becomes a strip of icons. Vanilla and Darkcloud always keep SoundCloud's own bar. Off: SoundCloud's top bar as it is.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="sidebar" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline" data-look-only="tty"></div>
+				<div class="settingitem" data-look-only="tty">
+					<div class="info">
+						<div class="name">CRT scanlines</div>
+						<div class="description">TTY and TTY Amber: a faint, still line texture over the window. It never flickers or moves. Always off when the system asks for reduced motion or more contrast.</div>
+					</div>
+					<div class="toggle">
+						<label class="switch">
+							<input name="crtscanlines" type="checkbox">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="gapline"></div>
+				<p>Themes retint SoundCloud through its own colour variables, and the app's own windows (these settings, the mini-player, the command palette) follow the same preset. Glass Dark and Glass Light are translucent; with Reduce Transparency on in your system settings they turn solid. Darkcloud is an older community theme that predates the 2025 SoundCloud redesign and may look off. Switch themes any time from the Appearance menu (Cmd/Ctrl+Alt+1..9, Cmd/Ctrl+Alt+T cycles).</p>
+				<button data-click="openScSettings">Soundcloud Settings</button>
+			</section>
+
+			<h4 id="customcss">Custom CSS</h4>
+			<section>
+				<p class="codewarning">This code runs inside SoundCloud with your signed-in account on every page. Only save code you wrote or fully understand. Never paste code someone sent you.</p>
+				<div id="customcssbox"></div>
+				<div class="btnsbar">
+					<button data-click="openGuestDevtools">Open Devtools</button>
+					<button data-click="applyCustomCSS">Save</button>
+				</div>
+			</section>
+			<h4 id="customjs">Custom JS</h4>
+			<section>
+				<p class="codewarning">This code runs inside SoundCloud with your signed-in account on every page. Only save code you wrote or fully understand. Never paste code someone sent you.</p>
+				<div id="customjsbox"></div>
+				<div class="btnsbar">
+					<button data-click="openGuestDevtools">Open Devtools</button>
+					<button data-click="applyCustomJS">Save</button>
+				</div>
+			</section>
+
+			<h4 id="stats">Listening Stats</h4>
+			<section>
+				<div id="statsbody"></div>
+				<div class="btnsbar">
+					<span id="statsnote" class="statsnote"></span>
+					<button data-click="clearStats">Clear stats</button>
+				</div>
+			</section>
+			<h4 id="shortcuts">Shortcuts</h4>
+			<section>
+				<table class="shortcuts">
+					<tr><td>Play / Pause, Next, Previous</td><td><kbd>Media keys</kbd> (global) or <kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> / <kbd>→</kbd> / <kbd>←</kbd></td></tr>
+					<tr><td>Mini-player</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td></tr>
+					<tr><td>Song showcase / Lyrics (open and close; also the Lyrics button in the player bar)</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> / <kbd>L</kbd></td></tr>
+					<tr><td>Go to SoundCloud URL</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>L</kbd></td></tr>
+					<tr><td>Back / Forward / Reload</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> / <kbd>R</kbd></td></tr>
+					<tr><td>Theme 1-8 / next theme</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1..8</kbd> / <kbd>T</kbd></td></tr>
+					<tr><td>Rave mode (visualizer): next / previous preset, auto-advance, exit</td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (Windows/Linux <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>V</kbd>), then <kbd>]</kbd> / <kbd>[</kbd>, <kbd>A</kbd>, <kbd>Esc</kbd></td></tr>
+					<tr><td>Rave window for OBS (visuals only; Playback menu, palette or Pop out in Rave mode): preset, track text, full screen, close</td><td><kbd>]</kbd> / <kbd>[</kbd>, <kbd>T</kbd>, <kbd>F</kbd>, <kbd>Esc</kbd></td></tr>
+					<!-- Player+ -->
+					<tr><td>Player+ panel (speed, pitch, A–B loop)</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd></td></tr>
+					<tr><td>Seek back / forward 10 s</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd> / <kbd>L</kbd></td></tr>
+					<tr><td>Slower / faster / normal speed</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>,</kbd> / <kbd>.</kbd> / <kbd>0</kbd></td></tr>
+					<tr><td>Loop: set A / set B / clear</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> / <kbd>B</kbd> / <kbd>⌫</kbd></td></tr>
+					<tr><td>Like current track / copy track link</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> / <kbd>Cmd/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td></tr>
+					<!-- /Player+ -->
+					<tr><td>Settings / Stats</td><td><kbd>Cmd/Ctrl</kbd>+<kbd>,</kbd> (macOS) / <kbd>Cmd/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td></tr>
+				</table>
+			</section>
+			<h4 id="support">Support</h4>
+			<section class="supportsection">
+				<div class="description">
+					<p>BetterMusicMac is a themeable desktop client for SoundCloud. It is an independent fork of <b>BetterSoundCloud</b> by Alireza Karimi Jafari (MIT licensed) with a new UI, mini-player, listening stats and offline-safe code. Not affiliated with or endorsed by SoundCloud.</p>
+					<p>BetterMusicMac is source-available under the PolyForm Noncommercial License 1.0.0: you may use, change and share it for any noncommercial purpose. Selling it or using it commercially needs the author's permission. It comes with no warranty. The licence and credits ship with the app (LICENSE, NOTICE, THIRD-PARTY-NOTICES.md).</p>
+					<p>BetterMusicMac on GitHub: <a target="_blank" href="https://github.com/jedbrnth-eng/enhanced-soundcloud-mac">github.com/jedbrnth-eng/enhanced-soundcloud-mac</a>.</p>
+				</div>
+				<div class="linkicons">
+					<a target="_blank" href="https://github.com/jedbrnth-eng/enhanced-soundcloud-mac" class="icon">
+						<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+					</a>
+				</div>
+			</section>
+			<h4 id="patchnotes">Patch Notes</h4>
+			<section>
+				<div id="changenote">
+					<!-- Patch Notes Will Go Here -->
+				</div>
+			</section>
+		</div>
+	</div>
+
+	<div id="lyricshowcase" class="fadelyricshowcase" role="dialog" aria-label="Lyrics" aria-hidden="true">
+		<div data-click="lyricshowcasecls" class="closediv"></div>
+		<div class="lyricpanel">
+			<div class="lyrichead">
+				<div class="lyricmeta">
+					<div class="lyrictrack" id="lyrictrack"></div>
+					<div class="lyricstate" id="lyricstate" aria-live="polite"></div>
+				</div>
+				<div class="lyrictools">
+					<div class="lyricgroup lyrictiming" role="group" aria-label="Timing for this track">
+						<button type="button" class="lyricbtn" data-lyrics="offset-down" title="Show lyrics 0.5 s later" aria-label="Show lyrics 0.5 seconds later">−</button>
+						<span class="lyricoffset" id="lyricoffset" title="Timing offset for this track">0.0 s</span>
+						<button type="button" class="lyricbtn" data-lyrics="offset-up" title="Show lyrics 0.5 s earlier" aria-label="Show lyrics 0.5 seconds earlier">+</button>
+						<button type="button" class="lyricbtn" data-lyrics="offset-reset" title="Reset the timing for this track">Reset</button>
+					</div>
+					<div class="lyricgroup lyricsizing" role="group" aria-label="Text size">
+						<button type="button" class="lyricbtn" data-lyrics="size-down" title="Smaller text" aria-label="Smaller text">A−</button>
+						<button type="button" class="lyricbtn" data-lyrics="size-up" title="Bigger text" aria-label="Bigger text">A+</button>
+					</div>
+					<button type="button" class="lyricbtn" data-lyrics="copy" title="Copy the lyrics">Copy</button>
+					<button type="button" class="lyricbtn" data-lyrics="search" title="Search again with a different artist or title">Search again</button>
+					<button type="button" class="lyricbtn lyricclose" data-lyrics="close" title="Close lyrics (Esc)" aria-label="Close lyrics">×</button>
+				</div>
+			</div>
+			<div class="lyricsearch" id="lyricsearch" hidden>
+				<input type="text" id="lyricsearchartist" maxlength="200" placeholder="Artist" aria-label="Artist" autocomplete="off" spellcheck="false">
+				<input type="text" id="lyricsearchtitle" maxlength="200" placeholder="Title" aria-label="Title" autocomplete="off" spellcheck="false">
+				<button type="button" class="lyricbtn lyricprimary" data-lyrics="search-go">Search</button>
+			</div>
+			<div class="lyriccol" id="lyriccol" tabindex="-1"></div>
+		</div>
+		<div data-click="lyricshowcasecls" class="closediv"></div>
+	</div>
+
+	<div id="songshowcase" class="fadesongshowcase">
+		<div class="smallrow">
+			<div data-click="songshowcasecls" class="closebtn">				
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="m480-424 116 116q11 11 28 11t28-11q11-11 11-28t-11-28L536-480l116-116q11-11 11-28t-11-28q-11-11-28-11t-28 11L480-536 364-652q-11-11-28-11t-28 11q-11 11-11 28t11 28l116 116-116 116q-11 11-11 28t11 28q11 11 28 11t28-11l116-116Zm0 344q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>
+			</div>
+		</div>
+		<div class="row">
+			<div class="coverimage">
+				<img id="songshowcasecoverimg" src="" alt="">
+			</div>
+			<div class="detail">
+				<h4 id="songshowcasesongtitle"></h4>
+				<h4 id="songshowcasesongartist"></h4>
+				<h4 id="songshowcasechapter" class="songshowcasechapter"></h4>
+			</div>
+		</div>
+		<div class="smallrow bottomrow">
+			<div class="timestampbar">
+				<div id="songshowcasecurtime"></div>
+				<div id="songshowcaseendtime"></div>
+			</div>
+			<div class="progfullbar">
+				<div id="progfillbar"></div>
+			</div>
+		</div>
+	</div>
+
+	<div id="gotourlslide" class="gotourlfade" >
+		<div class="closediv" data-click="gotourlcls">
+			
+		</div>
+		<div class="opendiv">
+			<div class="urlbar">
+				<input placeholder="https://soundcloud.com/sleeptoken/sets/take-me-back-to-eden-1" type="url" name="gotourl" id="gotourli">
+				<button id="gotourlenterbtn" data-click="gotourlenter">
+					Enter
+				</button>
+			</div>
+			<span>click on the transparent area to close</span>
+		</div>
+	</div>
+
+	<div data-click="scrollbtntgl" id="scrollerbtn">
+		<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="m480-196 140-140q18-18 44-18t44 18q18 18 18 44t-18 44L569-109q-37 37-89 37t-89-37L252-248q-18-18-18-44t18-44q18-18 44-18t44 18l140 140Zm0-270 140-140q18-18 44-18t44 18q18 18 18 44t-18 44L569-379q-37 37-89 37t-89-37L252-518q-18-18-18-44t18-44q18-18 44-18t44 18l140 140Zm0-270 140-140q18-18 44-18t44 18q18 18 18 44t-18 44L569-649q-37 37-89 37t-89-37L252-788q-18-18-18-44t18-44q18-18 44-18t44 18l140 140Z"/></svg>
+	</div>
+
+	<div class="mousectx fademctx">
+		<!-- BetterMusicMac Cleaner: shown only when right-clicking a SoundCloud artist/track link -->
+		<li id="ctxmuteartist" hidden>
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#e8eaed"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z"/></svg>
+			</div>
+			<div class="action">Mute this artist</div>
+		</li>
+		<li data-click="copywv">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-520q0-17 11.5-28.5T160-720q17 0 28.5 11.5T200-680v520h400q17 0 28.5 11.5T640-120q0 17-11.5 28.5T600-80H200Zm160-240v-480 480Z"/></svg>
+			</div>
+			<div class="action">Copy</div>
+		</li>
+		<li data-click="cururl">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h120q17 0 28.5 11.5T440-640q0 17-11.5 28.5T400-600H280q-50 0-85 35t-35 85q0 50 35 85t85 35h120q17 0 28.5 11.5T440-320q0 17-11.5 28.5T400-280H280Zm80-160q-17 0-28.5-11.5T320-480q0-17 11.5-28.5T360-520h240q17 0 28.5 11.5T640-480q0 17-11.5 28.5T600-440H360Zm200 160q-17 0-28.5-11.5T520-320q0-17 11.5-28.5T560-360h120q50 0 85-35t35-85q0-50-35-85t-85-35H560q-17 0-28.5-11.5T520-640q0-17 11.5-28.5T560-680h120q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H560Z"/></svg>
+			</div>
+			<div class="action">Copy Current Url</div>
+		</li>
+		<li data-click="gotourl">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M40-390v-180q0-13 8.5-21.5T70-600q13 0 21.5 8.5T100-570v50h80v-50q0-13 8.5-21.5T210-600q13 0 21.5 8.5T240-570v180q0 13-8.5 21.5T210-360q-13 0-21.5-8.5T180-390v-70h-80v70q0 13-8.5 21.5T70-360q-13 0-21.5-8.5T40-390Zm300 0v-150h-30q-13 0-21.5-8.5T280-570q0-13 8.5-21.5T310-600h120q13 0 21.5 8.5T460-570q0 13-8.5 21.5T430-540h-30v150q0 13-8.5 21.5T370-360q-13 0-21.5-8.5T340-390Zm220 0v-150h-30q-13 0-21.5-8.5T500-570q0-13 8.5-21.5T530-600h120q13 0 21.5 8.5T680-570q0 13-8.5 21.5T650-540h-30v150q0 13-8.5 21.5T590-360q-13 0-21.5-8.5T560-390Zm160 0v-180q0-13 8.5-21.5T750-600h110q24 0 42 18t18 42v40q0 24-18 42t-42 18h-80v50q0 13-8.5 21.5T750-360q-13 0-21.5-8.5T720-390Zm60-110h80v-40h-80v40Z"/></svg>
+			</div>
+			<div class="action">Go To Url</div>
+		</li>
+		<li data-click="forwardwv">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M579-480 285-774q-15-15-14.5-35.5T286-845q15-15 35.5-15t35.5 15l307 308q12 12 18 27t6 30q0 15-6 30t-18 27L356-115q-15 15-35 14.5T286-116q-15-15-15-35.5t15-35.5l293-293Z"/></svg>
+			</div>
+			<div class="action">Forward</div>
+		</li>
+		<li data-click="backwardwv">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="m142-480 294 294q15 15 14.5 35T435-116q-15 15-35 15t-35-15L57-423q-12-12-18-27t-6-30q0-15 6-30t18-27l308-308q15-15 35.5-14.5T436-844q15 15 15 35t-15 35L142-480Z"/></svg>
+			</div>
+			<div class="action">Backward</div>
+		</li>
+		<li data-click="reloadwv">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M480-280q-57 0-104-28.5T303-385q-7-12-2.5-25.5T318-429q11-5 22 0t17 16q18 33 51 53t72 20q58 0 99-41t41-99q0-58-41-99t-99-41q-28 0-53 10t-45 30h28q13 0 21.5 8.5T440-550q0 13-8.5 21.5T410-520h-90q-17 0-28.5-11.5T280-560v-90q0-13 8.5-21.5T310-680q13 0 21.5 8.5T340-650v27q29-27 65-42t75-15q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-120q-33 0-56.5-23.5T120-200v-120q0-17 11.5-28.5T160-360q17 0 28.5 11.5T200-320v120h120q17 0 28.5 11.5T360-160q0 17-11.5 28.5T320-120H200Zm560 0H640q-17 0-28.5-11.5T600-160q0-17 11.5-28.5T640-200h120v-120q0-17 11.5-28.5T800-360q17 0 28.5 11.5T840-320v120q0 33-23.5 56.5T760-120ZM120-640v-120q0-33 23.5-56.5T200-840h120q17 0 28.5 11.5T360-800q0 17-11.5 28.5T320-760H200v120q0 17-11.5 28.5T160-600q-17 0-28.5-11.5T120-640Zm640 0v-120H640q-17 0-28.5-11.5T600-800q0-17 11.5-28.5T640-840h120q33 0 56.5 23.5T840-760v120q0 17-11.5 28.5T800-600q-17 0-28.5-11.5T760-640Z"/></svg>
+			</div>
+			<div class="action">Reload</div>
+		</li>
+		<li data-click="openDlPanel">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T760-160H240Z"/></svg>
+			</div>
+			<div class="action">Downloads</div>
+		</li>
+		<li data-click="opensettings">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg>
+			</div>
+			<div class="action">Settings</div>
+		</li>
+		<li data-click="signoutwv">
+			<div class="icon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h240q17 0 28.5 11.5T480-800q0 17-11.5 28.5T440-760H200v560h240q17 0 28.5 11.5T480-160q0 17-11.5 28.5T440-120H200Zm487-320H400q-17 0-28.5-11.5T360-480q0-17 11.5-28.5T400-520h287l-75-75q-11-11-11-27t11-28q11-12 28-12.5t29 11.5l143 143q12 12 12 28t-12 28L669-309q-12 12-28.5 11.5T612-310q-11-12-10.5-28.5T613-366l74-74Z"/></svg>
+			</div>
+			<div class="action">Signout</div>
+		</li>
+	</div>
+
+	<div id="loadingscreen" class="loadingscreenactive">
+		<div class="icon">
+			<img src="lib/assets/icon.png" alt="app-icon">
+		</div>
+		<div class="row">
+			<h3>BetterMusicMac</h3>
+			<h3 class="loadingscreenver" id="currentversion">VX</h3>
+		</div>
+		<div class="row">
+			<h5>Make sure to login for the best experience</h5>
+		</div>
+		<span class="loadingscreenver" id="latestversion">VX</span>
+		<span id="loadingscreentxt">LOADING</span>
+		<div class="row">
+			<a target="_blank" href="https://github.com/jedbrnth-eng/enhanced-soundcloud-mac" class="linkicon">
+				<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+			</a>
+			<a data-click="openGuestDevtools" href="#" class="linkicon">
+				<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed"><path d="m192-520 76-76q11-11 11-28t-11-28q-11-11-28-11t-28 11L108-548q-12 12-12 28t12 28l104 104q11 11 28 11t28-11q11-11 11-28t-11-28l-76-76Zm576 0-76 76q-11 11-11 28t11 28q11 11 28 11t28-11l104-104q12-12 12-28t-12-28L748-652q-11-11-28-11t-28 11q-11 11-11 28t11 28l76 76ZM80-720v-40q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v40q0 17-11.5 28.5T840-680q-17 0-28.5-11.5T800-720v-40H160v40q0 17-11.5 28.5T120-680q-17 0-28.5-11.5T80-720Zm280 600q-17 0-28.5-11.5T320-160v-40H160q-33 0-56.5-23.5T80-280v-39q0-17 11.5-28t28.5-11q17 0 28.5 11.5T160-318v38h640v-39q0-17 11.5-28t28.5-11q17 0 28.5 11.5T880-318v38q0 33-23.5 56.5T800-200H640v40q0 17-11.5 28.5T600-120H360Zm120-400Z"/></svg>
+			</a>
+		</div>
+		<div class="row">
+			<button data-click="resetSettings">Reset Settings</button>
+		</div>
+	</div>
+
+
+	<script src="../core/time.js"></script>
+	<script src="../core/lrc.js"></script>
+	<script src="../core/artwork-accent.js"></script>
+	<script src="../core/waveform-tint.js"></script>
+	<script src="../core/cover-palette.js"></script>
+	<script src="../core/cover-theme.js"></script>
+	<script src="../core/themes.js"></script>
+	<script src="../core/stats.js"></script>
+	<script src="../core/legacy-storage.js"></script>
+	<script src="../core/urls.js"></script>
+	<script src="../core/lastfm.js"></script>
+	<script src="../core/load-errors.js"></script>
+	<script src="../core/theme-css.js"></script>
+	<script src="../core/bus.js"></script>
+	<script src="../core/audiofx.js"></script>
+	<script src="../core/smooth-mix.js"></script>
+	<script src="../core/page-setup.js"></script>
+	<script src="../core/palette.js"></script>
+	<script src="../core/csv.js"></script>
+	<script src="../core/sleep.js"></script>
+	<script src="../core/player-plus.js"></script>
+	<script src="../core/chapters.js"></script>
+	<script src="../core/app-name.js"></script>
+	<script src="../core/sidebar.js"></script>
+	<script src="../core/pref-summary.js"></script>
+	<script src="../core/theme-preview.js"></script>
+	<script src="lib/js/settings.js"></script>
+	<script src="lib/js/app.js"></script>
+	<script src="lib/js/player-plus.js"></script>
+	<script src="lib/js/startup.js"></script>
+	<script src="lib/js/sidebar.js"></script>
+	<script src="lib/js/artwork-accent.js"></script>
+	<script src="lib/js/ui.js"></script>
+	<script src="lib/js/downloads.js"></script>
+	<script src="lib/js/rave.js"></script>
+	<!-- Comment collector: Crowd Pulse for creators + comment bubbles -->
+	<script src="../core/crowd-pulse.js"></script>
+	<script src="../core/creator-pulse.js"></script>
+	<script src="lib/js/crowd-pulse.js"></script>
+	<!-- Comment bubbles in Rave mode (off by default) -->
+	<script src="../core/comment-clean.js"></script>
+	<script src="lib/js/comment-bubbles.js"></script>
+	<script src="lib/js/chapters.js"></script>
+	<!-- BPM and key HUD (off by default) -->
+	<script src="../core/bpm-key.js"></script>
+	<script src="lib/js/bpm-hud.js"></script>
+	<!-- Afterparty mode (off by default) -->
+	<script src="../core/afterparty.js"></script>
+	<script src="lib/js/afterparty.js"></script>
+	<!-- Lyrics options: the view, its preferences and Cmd+K commands -->
+	<script src="../core/lyrics.js"></script>
+	<script src="lib/js/lyrics.js"></script>
+	<!-- Lyrics: the Messages style (after lyrics.js, before the palette) -->
+	<script src="../core/lyrics-messages.js"></script>
+	<script src="lib/js/lyrics-messages.js"></script>
+	<!-- Lyrics over Rave mode: one large line instead of the sheet (after the Messages core, before the palette) -->
+	<script src="../core/lyrics-stage.js"></script>
+	<script src="lib/js/lyrics-stage.js"></script>
+	<!-- Vibe search (Cmd+K) -->
+	<script src="../core/vibe-search.js"></script>
+	<script src="lib/js/vibe-search.js"></script>
+	<script src="lib/js/palette.js"></script>
+	<!-- BetterMusicMac Cleaner -->
+	<script src="../core/cleaner.js"></script>
+	<script src="lib/js/cleaner-panel.js"></script>
+	<script src="lib/js/patchnotes.js"></script>
+</body>
+</html>

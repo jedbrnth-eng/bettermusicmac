@@ -1,0 +1,9 @@
+/* Walnut - the brand-book dark ("1960s hi-fi tuner"): walnut cabinet, Phosphor for signal, Dial Lamp for position.
+   Flat colour, no glow (brand book: the UI stays flat). Colour tokens: core/themes.js. */
+html body, html body.theme-dark, html body.theme-light {
+  --cx-backdrop: none;
+}
+/* cover art: square with a 6px radius */
+.image__full, .image__lightOutline, .sc-artwork, .playableTile__artwork, .playableTile__artwork .image__full { border-radius: 6px !important; }
+/* the dial needle: the played part glows faintly like a lit scale */
+.playbackTimeline__progressBar { box-shadow: 0 0 8px color-mix(in srgb, var(--cx-progress) 55%, transparent); }
