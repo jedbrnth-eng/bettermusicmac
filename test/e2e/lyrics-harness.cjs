@@ -121,9 +121,9 @@ app.whenReady().then(async () => {
     out.checks.openState = await sh("tunelyLyrics.state()");
     out.checks.barOpen = await gx(BAR);
     out.checks.view = await sh(`(() => { const r = document.getElementById('lyricshowcase').getBoundingClientRect(); const ls = [...document.querySelectorAll('#lyriccol .lyricline')]; const a = document.querySelector('#lyriccol .lyricactive');
-      const cs = getComputedStyle(document.getElementById('lyricshowcase')); const inactive = ls.find(n => !n.classList.contains("lyricactive")); const lc = inactive ? getComputedStyle(inactive) : null;
+      const cs = getComputedStyle(document.getElementById('lyricshowcase')); const inactive = ls.find(n => !n.classList.contains("lyricactive")); if (inactive) inactive.style.transition = 'none'; const lc = inactive ? getComputedStyle(inactive) : null;
       return { bottom: Math.round(r.bottom), vh: innerHeight, lines: ls.length, active: a ? a.textContent : '', track: document.getElementById('lyrictrack').textContent, stateText: document.getElementById('lyricstate').textContent,
-        bg: cs.backgroundColor, lineColor: lc ? lc.color : '', lineSize: lc ? lc.fontSize : '', activeColor: a ? getComputedStyle(a).color : '',
+        bg: cs.backgroundColor, lineColor: lc ? lc.color : '', lineSize: lc ? lc.fontSize : '', activeColor: a ? (a.style.transition = 'none', getComputedStyle(a).color) : '',
         tokens: { text: getComputedStyle(document.documentElement).getPropertyValue('--cx-text').trim(), muted: getComputedStyle(document.documentElement).getPropertyValue('--cx-muted').trim() } }; })()`);
     await shoot(shellWc, "lyrics-synced");
     // the sheet covers the page all around the bar and leaves exactly the bar open
