@@ -98,7 +98,7 @@ test("README: the Rave preset and look counts match the code", () => {
 });
 
 test("README, CHANGELOG and the release notes link only to files that exist, and carry no personal paths", () => {
-  for (const f of ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE", "THIRD-PARTY-NOTICES.md", "docs/RELEASE_NOTES_DRAFT.md"]) {
+  for (const f of ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE", "THIRD-PARTY-NOTICES.md", "docs/RELEASE_NOTES_DRAFT.md", "docs/GUIDE.md"]) {
     const text = read(f);
     assert.doesNotMatch(text, /\/Users\/[a-z]/i, f + " has a personal path");
     for (const m of text.matchAll(/\]\((?!https?:|mailto:|#)([^)\s#]+)(#[^)]*)?\)/g)) {
@@ -111,8 +111,8 @@ test("CHANGELOG has an entry for the version in package.json; package.json point
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   const log = read("CHANGELOG.md");
   assert.ok(log.includes(pkg.version), "CHANGELOG mentions " + pkg.version);
-  assert.equal(pkg.repository && pkg.repository.url, "git+https://github.com/jedbrnth-eng/enhanced-soundcloud-mac.git");
-  assert.equal(pkg.bugs && pkg.bugs.url, "https://github.com/jedbrnth-eng/enhanced-soundcloud-mac/issues");
-  assert.equal(pkg.homepage, "https://github.com/jedbrnth-eng/enhanced-soundcloud-mac#readme");
+  assert.equal(pkg.repository && pkg.repository.url, "git+https://github.com/jedbrnth-eng/bettermusicmac.git");
+  assert.equal(pkg.bugs && pkg.bugs.url, "https://github.com/jedbrnth-eng/bettermusicmac/issues");
+  assert.equal(pkg.homepage, "https://github.com/jedbrnth-eng/bettermusicmac#readme");
   assert.equal(pkg.license, "PolyForm-Noncommercial-1.0.0");
 });

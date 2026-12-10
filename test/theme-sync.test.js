@@ -200,7 +200,7 @@ test("wording: the cover colour is described as it works (one small image from S
   assert.ok(!/nothing is sent anywhere/i.test(row[1]), row[1]);
   assert.match(row[1], /image/i);
   assert.match(row[1], /SoundCloud/);
-  for (const f of [["README.md"], ["CHANGELOG.md"], ["app", "lib", "js", "settings.js"], ["app", "lib", "js", "artwork-accent.js"]]) {
+  for (const f of [["README.md"], ["docs", "GUIDE.md"], ["CHANGELOG.md"], ["app", "lib", "js", "settings.js"], ["app", "lib", "js", "artwork-accent.js"]]) {
     for (const para of read(...f).split(/\n\s*\n|\n(?=[-#])/)) {
       if (/cover/i.test(para)) assert.ok(!/nothing is sent anywhere|nothing leaves the computer/i.test(para.replace(/\s+/g, " ")), f.join("/") + ": " + para.slice(0, 160));
     }
