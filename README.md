@@ -43,7 +43,7 @@
 
 ## Highlights
 
-| | |
+| Glass Light, playing | Listening stats (sample data) |
 |---|---|
 | ![Glass Light theme](docs/screenshots/main-liquid-glass-light.png) | ![Listening stats with sample data](docs/screenshots/stats.png) |
 | **Themes** that switch instantly, like Liquid Glass, which tints itself from the cover art | **Listening stats** that never leave your Mac |
@@ -65,8 +65,8 @@ You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later. Intel Mac
 supported: no build is made or tested for them.
 
 1. **Download** `BetterMusicMac-<version>-arm64.dmg` (about 150 MB) from the
-   [Releases page](https://github.com/jedbrnth-eng/enhanced-soundcloud-mac/releases).
-   Nothing there yet? [Build it yourself](#build-from-source): three commands.
+   [Releases page](https://github.com/jedbrnth-eng/enhanced-soundcloud-mac/releases/latest)
+   (check it against the SHA-256 in the release notes), or [build it yourself](#build-from-source): three commands.
 2. **Drag** BetterMusicMac onto the Applications shortcut in the window that opens.
 3. **Open it, then allow it once.** BetterMusicMac is not signed with an Apple Developer ID and not notarised, so macOS
    blocks the first launch:
